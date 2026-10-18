@@ -336,7 +336,9 @@ def write_shard(shard_dir: Path, shard: dict) -> None:
     shard_dir.mkdir(parents=True, exist_ok=True)
     index = len(list(shard_dir.glob("shard-*.json")))
     shard_path = shard_dir / f"shard-{index:05d}.json"
-    shard_path.write_text(json.dumps(shard), encoding="utf-8")
+    temporary_path = shard_path.with_suffix(".tmp")
+    temporary_path.write_text(json.dumps(shard), encoding="utf-8")
+    temporary_path.replace(shard_path)
 
 def list_non_pilot_source_ids(data_root: Path) -> list[str]:
     work_dir = data_root / WORK_DIR_NAME
