@@ -73,6 +73,9 @@ def build_dish_rows(payload: dict, grouped: dict, splits: dict) -> list[dict]:
         if record["no_food_found"] or split_name is None:
             continue
 
+        if record["source_id"] not in CLASS_SOURCE_IDS:
+            continue
+
         dish_idx = CLASS_SOURCE_IDS.index(record["source_id"])
         rows.append(make_row(record, FULL_BOX, dish_idx, ORIGIN_WHOLE, split_name))
         largest = max(grouped[record["image_id"]], key=lambda annotation: annotation["area"])
