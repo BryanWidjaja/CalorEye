@@ -14,7 +14,7 @@ from caloreye.data.export_s1 import DATASETS_DIR_NAME, STAGE_ONE_DIR_NAME, YAML_
 from caloreye.data.manifest import ACQUISITION_DIR_NAME
 from caloreye.data.sam3_label import INSTANCES_NAME, STORE_DIR_NAME
 from caloreye.paths import get_data_root_dir, get_runs_dir
-from caloreye.runs import start_run
+from caloreye.runs import publishweights, start_run
 
 BASE_WEIGHTS_NAME = "yolo26n-seg.pt"
 MODEL_DIR_NAME = "models"
@@ -187,7 +187,7 @@ def run_training(data_root: Path, settings: TrainSettings, resume_dir: Path | No
 
     if not settings.is_smoke:
         summary["counts"] = evaluate_counts(best_path, data_root)
-        shutil.copyfile(best_path, data_root / MODEL_DIR_NAME / TRAINED_WEIGHTS_NAME)
+        publishweights(best_path, data_root / MODEL_DIR_NAME / TRAINED_WEIGHTS_NAME)
 
     (run_dir / METRICS_NAME).write_text(json.dumps(summary, indent=JSON_INDENT), encoding="utf-8")
     logging.warning("stage one training finished in %.0f s", seconds)

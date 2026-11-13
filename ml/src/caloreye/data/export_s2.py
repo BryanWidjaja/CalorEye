@@ -13,6 +13,7 @@ from caloreye.data.export_s1 import (
     load_instances,
     load_split_lookup,
 )
+from caloreye.data.nonfood import TRAIN_SPLIT_NAME, build_nonfood_records
 from caloreye.data.sam3_label import NEGATIVES_NAME, STORE_DIR_NAME
 from caloreye.paths import get_data_root_dir
 from caloreye.runs import start_run
@@ -24,6 +25,9 @@ NOT_FOOD_INDEX = 6
 ORIGIN_WHOLE = "whole"
 ORIGIN_GT_BOX = "gt_box"
 ORIGIN_NOT_FOOD = "bukan_makanan"
+ORIGIN_REAL_NONFOOD = "real_nonfood"
+REAL_NONFOOD_SHARE = 0.7
+REAL_NONFOOD_SEED = 1
 MAX_NEGATIVE_FOOD_OVERLAP = 0.2
 PATCH_MIN_FRACTION = 0.25
 PATCH_MAX_FRACTION = 0.5
@@ -169,6 +173,17 @@ def build_patch_rows(
 
     return rows
 
+def build_real_rows(nonfood_records: list[dict], train_limit: int) -> list[dict]:
+    train_records = [record for record in nonfood_records if record["split"] == TRAIN_SPLIT_NAME]
+    held_out = [record for record in nonfood_records if record["split"] != TRAIN_SPLIT_NAME]
+    random.Random(REAL_NONFOOD_SEED).shuffle(train_records)
+    rows = []
+
+    for record in train_records[:train_limit] + held_out:
+        rows.append(make_row(record, FULL_BOX, NOT_FOOD_INDEX, ORIGIN_REAL_NONFOOD, record["split"]))
+
+    return rows
+
 def export_stage_two(data_root: Path) -> list[str]:
     payload = load_instances(data_root)
     grouped = group_annotations(payload)
@@ -181,9 +196,18 @@ def export_stage_two(data_root: Path) -> list[str]:
     whole_rows = [row for row in dish_rows if row["origin"] == ORIGIN_WHOLE]
     whole_count = len(whole_rows)
     limit = round(whole_count / len(CLASS_SOURCE_IDS))
-    negative_rows = build_negative_rows(negatives, records, splits, limit, rng)
-    patch_rows = build_patch_rows(payload, grouped, splits, limit - len(negative_rows), rng)
-    frame = pl.DataFrame(dish_rows + negative_rows + patch_rows, schema=SCHEMA)
+    nonfood_records = build_nonfood_records(data_root)
+    real_limit = 0
+
+    if nonfood_records:
+        real_limit = round(limit * REAL_NONFOOD_SHARE)
+
+    real_rows = build_real_rows(nonfood_records, real_limit)
+    real_train_count = len([row for row in real_rows if row["split"] == TRAIN_SPLIT_NAME])
+    synthetic_limit = limit - real_train_count
+    negative_rows = build_negative_rows(negatives, records, splits, synthetic_limit, rng)
+    patch_rows = build_patch_rows(payload, grouped, splits, synthetic_limit - len(negative_rows), rng)
+    frame = pl.DataFrame(dish_rows + negative_rows + patch_rows + real_rows, schema=SCHEMA)
     output_dir = data_root / DATASETS_DIR_NAME / STAGE_TWO_DIR_NAME
     output_dir.mkdir(parents=True, exist_ok=True)
     frame.write_parquet(output_dir / CROPS_NAME)
@@ -193,7 +217,9 @@ def export_stage_two(data_root: Path) -> list[str]:
     for origin, split_name, count in counts.iter_rows():
         lines.append(f"{origin} {split_name} {count}")
 
-    return lines + [f"negative boxes {len(negative_rows)}, background patches {len(patch_rows)}"]
+    summary = f"negative boxes {len(negative_rows)}, background patches {len(patch_rows)}"
+
+    return lines + [summary + f", real non-food {len(real_rows)} (train {real_train_count})"]
 
 def main(argv: list[str] | None = None) -> list[str]:
     parser = argparse.ArgumentParser(prog="caloreye data export-s2")

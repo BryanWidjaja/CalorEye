@@ -10,6 +10,7 @@ from pycocotools import mask as mask_utils
 from ultralytics.data.converter import merge_multi_segment
 
 from caloreye.data.manifest import ACQUISITION_DIR_NAME, WORK_DIR_NAME
+from caloreye.data.nonfood import TRAIN_SPLIT_NAME, VAL_SPLIT_NAME, build_nonfood_records
 from caloreye.data.sam3_label import INSTANCES_NAME, STORE_DIR_NAME
 from caloreye.paths import get_data_root_dir
 from caloreye.runs import start_run
@@ -27,6 +28,7 @@ CLASS_NAME = "food"
 SPLIT_NAMES = ("train", "val")
 YAML_NAME = "data.yaml"
 SPLITS_GLOB = "splits-*.parquet"
+NONFOOD_LIST_NAME = "val_nonfood"
 
 def find_latest_splits(work_dir: Path) -> Path:
     candidates = sorted(work_dir.glob(SPLITS_GLOB))
@@ -152,7 +154,24 @@ def export_stage_one(data_root: Path) -> list[str]:
         counts[f"{split_name}_images"] += 1
         counts[f"{split_name}_instances"] += len(lines)
 
+    add_nonfood_negatives(data_root, image_lists, counts)
+
     return write_dataset_files(dataset_dir, image_lists, counts)
+
+def add_nonfood_negatives(data_root: Path, image_lists: dict, counts: Counter) -> None:
+    targets = {TRAIN_SPLIT_NAME: "train", VAL_SPLIT_NAME: NONFOOD_LIST_NAME}
+
+    for record in build_nonfood_records(data_root):
+        list_name = targets[record["split"]]
+        image_path = record["absolute_path"].as_posix()
+        label_path = Path(label_path_for(image_path))
+
+        if not label_path.is_file():
+            label_path.parent.mkdir(parents=True, exist_ok=True)
+            label_path.write_text("", encoding="utf-8")
+
+        image_lists.setdefault(list_name, []).append(image_path)
+        counts[f"{list_name}_negative_images"] += 1
 
 def write_dataset_files(dataset_dir: Path, image_lists: dict, counts: Counter) -> list[str]:
     for split_name, image_paths in image_lists.items():

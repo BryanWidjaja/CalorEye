@@ -3,6 +3,7 @@ import json
 import logging
 import random
 import re
+import shutil
 import subprocess
 import uuid
 from dataclasses import dataclass
@@ -124,3 +125,13 @@ def start_run(name: str, config: dict) -> RunDir:
     record_path.write_text(record_json, encoding="utf-8")
 
     return RunDir(run_dir)
+
+
+def publishweights(source_path: Path, target_path: Path) -> None:
+    if target_path.exists():
+        stamp = datetime.fromtimestamp(target_path.stat().st_mtime, UTC).strftime("%Y%m%dT%H%M%SZ")
+        archive_dir = target_path.parent / "archive"
+        archive_dir.mkdir(exist_ok=True)
+        shutil.copyfile(target_path, archive_dir / f"{target_path.stem}-{stamp}{target_path.suffix}")
+
+    shutil.copyfile(source_path, target_path)

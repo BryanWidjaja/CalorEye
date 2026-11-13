@@ -43,15 +43,17 @@ DATA_SLICE_NOTE = (
 )
 
 
-def read_stage_one_truth(data_root: Path) -> dict[str, list[np.ndarray]]:
+def read_stage_one_truth(data_root: Path, image_paths: list[str]) -> dict[str, list[dict]]:
     payload = load_instances(data_root)
     grouped = group_annotations(payload)
+    wanted = set(image_paths)
     truth = {}
 
     for record in payload["images"]:
         image_path = (data_root / ACQUISITION_DIR_NAME / record["path"]).as_posix()
-        annotations = grouped.get(record["image_id"], [])
-        truth[image_path] = [decode_annotation_mask(item) for item in annotations]
+
+        if image_path in wanted:
+            truth[image_path] = grouped.get(record["image_id"], [])
 
     return truth
 
@@ -80,12 +82,12 @@ def predict_stage_one_masks(model: YOLO, image_path: str, target_shape: tuple) -
 def evaluate_stage_one(data_root: Path) -> dict:
     list_path = data_root / DATASETS_DIR_NAME / STAGE_ONE_DIR_NAME / "val.txt"
     image_paths = list_path.read_text(encoding="utf-8").split()
-    truth = read_stage_one_truth(data_root)
+    truth = read_stage_one_truth(data_root, image_paths)
     model = YOLO(str(data_root / MODEL_DIR_NAME / STAGE_ONE_WEIGHTS))
     results = []
 
     for image_path in image_paths:
-        truth_masks = np.stack(truth[image_path])
+        truth_masks = np.stack([decode_annotation_mask(item) for item in truth[image_path]])
         predicted = predict_stage_one_masks(model, image_path, truth_masks.shape[1:])
         results.append(match_instances(predicted, truth_masks))
 

@@ -16,6 +16,7 @@ from caloreye.data.export_s2 import (
     CLASS_SOURCE_IDS,
     CROPS_NAME,
     ORIGIN_GT_BOX,
+    ORIGIN_REAL_NONFOOD,
     ORIGIN_WHOLE,
     STAGE_TWO_DIR_NAME,
 )
@@ -327,7 +328,7 @@ def read_cached_image(data_root: Path, image_id: str) -> np.ndarray:
 def make_crop(image: np.ndarray, row: dict, is_train: bool, rng: random.Random) -> np.ndarray:
     height, width = image.shape[:2]
 
-    if row["origin"] == ORIGIN_WHOLE:
+    if row["origin"] in (ORIGIN_WHOLE, ORIGIN_REAL_NONFOOD):
         if is_train:
             return random_resized_crop(image, rng)
 

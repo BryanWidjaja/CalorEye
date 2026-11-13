@@ -16,7 +16,7 @@ from ultralytics import YOLO
 from ultralytics.nn.tasks import SegmentationModel
 
 from caloreye.paths import get_data_root_dir
-from caloreye.runs import set_seed, start_run
+from caloreye.runs import hash_file, set_seed, start_run
 
 MODEL_DIR_NAME = "models"
 COCO_WEIGHTS_NAME = "yolo26n-seg.pt"
@@ -84,11 +84,17 @@ def export_stage_one(weights_path: Path, expected_task: str) -> Path:
     export_dir = weights_path.with_name(weights_path.stem + "_executorch_model")
     program_path = export_dir / "model.pte"
     metadata_path = export_dir / "metadata.yaml"
+    source_hash_path = export_dir / "source.sha256"
+    source_hash = hash_file(weights_path)
 
-    if program_path.is_file() and metadata_path.is_file():
+    if source_hash is None:
+        raise FileNotFoundError(weights_path)
+
+    if program_path.is_file() and metadata_path.is_file() and source_hash_path.is_file():
         metadata = metadata_path.read_text(encoding="utf-8")
 
-        if f"task: {expected_task}" in metadata:
+        if (f"task: {expected_task}" in metadata
+                and source_hash_path.read_text(encoding="ascii") == source_hash):
             return program_path
 
     model = YOLO(str(weights_path))
@@ -104,6 +110,8 @@ def export_stage_one(weights_path: Path, expected_task: str) -> Path:
 
     if not program_path.is_file():
         raise FileNotFoundError(f"Expected exported model at {program_path}")
+
+    (exported_dir / source_hash_path.name).write_text(source_hash, encoding="ascii")
 
     return program_path
 

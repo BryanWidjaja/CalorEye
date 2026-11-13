@@ -3,7 +3,6 @@ import csv
 import json
 import logging
 import math
-import shutil
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -15,10 +14,11 @@ from torch.utils.data import DataLoader, WeightedRandomSampler
 
 from caloreye.data.export_s2 import CLASS_SOURCE_IDS, NOT_FOOD_INDEX, ORIGIN_GT_BOX, ORIGIN_WHOLE
 from caloreye.data.manifest import WORK_DIR_NAME
+from caloreye.data.nonfood import IMPORTED_SOURCE_ID, SCRAPED_SOURCE_ID, VAL_SPLIT_NAME
 from caloreye.evalx.metrics import accuracy, confusion_matrix, macro_f1, per_class_report
 from caloreye.export.bundle import CLASS_ROWS
 from caloreye.paths import get_data_root_dir
-from caloreye.runs import set_seed, start_run
+from caloreye.runs import publishweights, set_seed, start_run
 from caloreye.stage2.dataset import (
     LOOKALIKE_SOURCE_IDS,
     SPLIT_TRAIN,
@@ -223,6 +223,44 @@ def evaluate_by_origin(logits: np.ndarray, labels: np.ndarray, rows: list[dict])
 
     return summary
 
+def evaluate_real_nonfood(
+        model: torch.nn.Module,
+        data_root: Path,
+        val_rows: list[dict],
+        val_logits: np.ndarray,
+        val_labels: np.ndarray
+    ) -> dict:
+    real_rows = load_split_rows(data_root, VAL_SPLIT_NAME)
+
+    if not real_rows:
+        return {}
+
+    build_cache(data_root, real_rows)
+    real_logits, real_labels = collect_logits(
+        model,
+        make_loader(CropDataset(data_root, real_rows, False, SEED), False, None)
+    )
+    dish_positions = [index for index, row in enumerate(val_rows) if row["origin"] != "bukan_makanan"]
+    mixed_rows = [val_rows[index] for index in dish_positions] + real_rows
+    mixed_logits = np.concatenate([val_logits[dish_positions], real_logits])
+    mixed_labels = np.concatenate([val_labels[dish_positions], real_labels])
+    predicted_not_food = real_logits.argmax(axis=1) == NOT_FOOD_INDEX
+    sources = np.array([row["source_id"] for row in real_rows])
+    summary = {
+        "count": len(real_rows),
+        "not_food_recall": float(predicted_not_food.mean()),
+        "mixed_with_dish_val": evaluate_split(mixed_logits, mixed_labels, mixed_rows)
+    }
+
+    for source_id in (IMPORTED_SOURCE_ID, SCRAPED_SOURCE_ID):
+        mask = sources == source_id
+
+        if mask.any():
+            summary[f"not_food_recall_{source_id}"] = float(predicted_not_food[mask].mean())
+            summary[f"count_{source_id}"] = int(mask.sum())
+
+    return summary
+
 def softmax_numpy(logits: np.ndarray) -> np.ndarray:
     shifted = logits - logits.max(axis=1, keepdims=True)
     exponentials = np.exp(shifted)
@@ -386,6 +424,7 @@ def finish_run(
         "wall_seconds": time.time() - started,
         "history": history,
         "val": evaluate_by_origin(val_logits, val_labels, val_rows),
+        "val_real": evaluate_real_nonfood(model, data_root, val_rows, val_logits, val_labels),
         "unseen": describe_unseen(unseen_logits, unseen_rows),
         "train_rows": len(train_rows),
         "val_rows": len(val_rows),
@@ -395,7 +434,7 @@ def finish_run(
     (run_dir / METRICS_NAME).write_text(json.dumps(report, indent=JSON_INDENT), encoding="utf-8")
 
     if setup.publish:
-        shutil.copyfile(run_dir / BEST_NAME, data_root / MODEL_DIR_NAME / TRAINED_WEIGHTS_NAME)
+        publishweights(run_dir / BEST_NAME, data_root / MODEL_DIR_NAME / TRAINED_WEIGHTS_NAME)
 
     combined = report["val"]["combined"]
 
