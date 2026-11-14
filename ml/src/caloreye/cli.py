@@ -20,6 +20,8 @@ DATA_ACTION_MODULES = {
     "triage": "caloreye.data.triage",
     "merge": "caloreye.data.merge_acquisition",
     "split": "caloreye.data.splits",
+    "balance": "caloreye.data.balance",
+    "nearcopy": "caloreye.data.nearcopy",
     "sam3": "caloreye.data.sam3_label",
     "stage1-train": "caloreye.stage1.train",
     "stage1-verify": "caloreye.stage1.verify",
@@ -157,6 +159,8 @@ def main(argv: list[str] | None = None) -> None:
     data_actions.add_parser("triage", help="triage acquired images")
     data_actions.add_parser("merge", help="merge web acquisition into acquisition")
     data_actions.add_parser("split", help="freeze grouped train and val splits")
+    data_actions.add_parser("balance", help="select a balanced image set for sam3 labelling")
+    data_actions.add_parser("nearcopy", help="group near-identical images across dishes")
     label_command = commands.add_parser("label", help="pseudo labelling")
     label_command.add_argument("label_action", choices=["sam3"])
     data_actions.add_parser("export-s1", help="write yolo segmentation dataset")
