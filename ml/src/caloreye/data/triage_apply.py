@@ -75,6 +75,16 @@ def write_keep_list(decisions: pl.DataFrame, output_path: Path) -> None:
 
     temporary_path.replace(output_path)
 
+def restrict_to_manifest(decisions: pl.DataFrame, manifest: pl.DataFrame, acquisition_dir: Path) -> pl.DataFrame:
+    paths = []
+
+    for local_path in decisions["local_path"]:
+        paths.append(Path(local_path).relative_to(acquisition_dir).as_posix())
+
+    known = pl.Series("known", paths).is_in(manifest["path"])
+
+    return decisions.filter(known)
+
 def apply_decisions(data_root: Path, review_path: Path | None) -> tuple[int, int]:
     acquisition_dir = data_root / "acquisition"
     clean_dir = acquisition_dir / "clean"
@@ -92,11 +102,12 @@ def apply_decisions(data_root: Path, review_path: Path | None) -> tuple[int, int
         decisions = apply_reviews(decision_path, review_path)
 
     manifest = pl.read_parquet(manifest_path)
+    scoped = restrict_to_manifest(decisions, manifest, acquisition_dir)
 
-    if manifest.height != decisions.height:
-        raise ValueError(f"manifest has {manifest.height} rows but decisions have {decisions.height}; rebuild manifest")
+    if manifest.height != scoped.height:
+        raise ValueError(f"manifest has {manifest.height} rows but decisions have {scoped.height}; rebuild manifest")
 
-    joined = join_manifest(manifest, decisions, acquisition_dir)
+    joined = join_manifest(manifest, scoped, acquisition_dir)
 
     if review_path is not None:
         temporary_path = decision_path.with_suffix(".tmp")
@@ -111,7 +122,7 @@ def apply_decisions(data_root: Path, review_path: Path | None) -> tuple[int, int
     if not backup_path.is_file():
         raise FileNotFoundError(f"missing undo backup: {backup_path}")
 
-    write_keep_list(decisions, clean_dir / "keep_list.jsonl")
+    write_keep_list(scoped, clean_dir / "keep_list.jsonl")
     temporary_path = manifest_path.with_suffix(".tmp")
     joined.write_parquet(temporary_path)
     temporary_path.replace(manifest_path)
@@ -120,7 +131,7 @@ def apply_decisions(data_root: Path, review_path: Path | None) -> tuple[int, int
     temporary_path.write_text(json.dumps(marker, indent=2) + "\n", encoding="utf-8")
     temporary_path.replace(marker_path)
     start_run("data-triage-apply", marker)
-    return decisions.filter(pl.col("decision") == "keep").height, decisions.filter(pl.col("decision") == "drop").height
+    return scoped.filter(pl.col("decision") == "keep").height, scoped.filter(pl.col("decision") == "drop").height
 
 def undo_decisions(data_root: Path) -> Path:
     clean_dir = data_root / "acquisition" / "clean"

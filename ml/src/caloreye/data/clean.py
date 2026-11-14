@@ -154,7 +154,7 @@ def finish_flags(frame: pl.DataFrame) -> pl.DataFrame:
     drop_any = pl.col("is_tiny") | pl.col("is_duplicate_extra") | pl.col("is_pilot_outlier")
 
     if "triage_decision" in frame.columns:
-        drop_any = drop_any | (pl.col("triage_decision") != KEEP_DECISION)
+        drop_any = drop_any | (pl.col("triage_decision").fill_null(KEEP_DECISION) != KEEP_DECISION)
 
     return frame.with_columns((~drop_any).alias("keep")).select(
         [
