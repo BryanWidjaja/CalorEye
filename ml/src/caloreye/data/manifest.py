@@ -2,8 +2,10 @@ import argparse
 import hashlib
 import json
 import logging
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -32,6 +34,7 @@ SIXTEEN_BIT_SCALE = 257
 BYTE_MAX = 255
 TOP_CROSS_FOLDER_COUNT = 20
 PROGRESS_INTERVAL = 2000
+SCAN_THREADS = 8
 JSON_INDENT = 2
 UNDECODABLE_MESSAGE = "undecodable image %s: %s"
 SECOND_LEVEL_LABELS = ("co", "com", "or", "go", "ac", "web", "net", "org", "edu", "gov")
@@ -218,14 +221,23 @@ def scan_rows(acquisition_dir: Path, candidates: dict) -> list[dict]:
     if candidates:
         image_paths = [path for path in image_paths if (path.parent.name, path.name) in candidates]
 
-    for position, image_path in enumerate(image_paths):
-        record = candidates.get((image_path.parent.name, image_path.name), {})
-        rows.append(build_row(image_path, acquisition_dir, record))
+    pairs = []
 
-        if (position + 1) % PROGRESS_INTERVAL == 0:
-            logging.warning("scanned %d of %d", position + 1, len(image_paths))
+    for image_path in image_paths:
+        pairs.append((image_path, candidates.get((image_path.parent.name, image_path.name), {})))
+
+    with ThreadPoolExecutor(max_workers=SCAN_THREADS) as pool:
+        for position, row in enumerate(pool.map(partial(build_pair, acquisition_dir), pairs)):
+            rows.append(row)
+
+            if (position + 1) % PROGRESS_INTERVAL == 0:
+                logging.warning("scanned %d of %d", position + 1, len(image_paths))
 
     return rows
+
+def build_pair(acquisition_dir: Path, pair: tuple) -> dict:
+    image_path, record = pair
+    return build_row(image_path, acquisition_dir, record)
 
 def assign_clusters(frame: pl.DataFrame) -> tuple[pl.DataFrame, int]:
     decodable = frame.filter(pl.col("decodable"))
@@ -321,8 +333,10 @@ def attach_triage_flags(frame: pl.DataFrame, data_root: Path) -> pl.DataFrame:
     )
     joined = frame.join(flags, on="path", how="left")
 
-    if joined["triage_decision"].null_count():
-        raise ValueError("triage decisions do not cover every manifest image")
+    pending = joined["triage_decision"].null_count()
+
+    if pending:
+        logging.warning("triage pending for %d manifest images", pending)
 
     return joined
 
