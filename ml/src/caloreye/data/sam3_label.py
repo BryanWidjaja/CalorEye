@@ -4,7 +4,8 @@ import logging
 import random
 import shutil
 import time
-from collections import Counter
+from collections import Counter, deque
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -50,13 +51,17 @@ MIN_AREA_FRACTION = 0.01
 MAX_AREA_FRACTION = 0.95
 IOU_DUPLICATE_LIMIT = 0.6
 CONTAINMENT_LIMIT = 0.9
-MAX_FOOD_MASKS = 8
+MAX_FOOD_MASKS = 16
 MAX_NEGATIVE_MASKS = 4
 MAX_LONG_SIDE = 1280
 POLYGON_EPSILON_FRACTION = 0.002
 MIN_POLYGON_POINTS = 3
 MIN_PART_AREA_FRACTION = 0.0005
 SHARD_SIZE = 100
+LOOKAHEAD = 4
+LOAD_THREADS = 2
+FINISH_THREADS = 3
+FINISH_WINDOW = 4
 SAMPLE_SEED = 0
 SAM3_CACHE_RELATIVE_PATH = Path(".cache/huggingface/hub/models--facebook--sam3/snapshots")
 SAM3_WEIGHTS_PATTERN = "*/sam3.pt"
@@ -90,16 +95,18 @@ class KeptMask:
     area_fraction: float
     food_overlap: float = 0.0
 
-def mask_overlap_counts(first: np.ndarray, second: np.ndarray) -> tuple[int, int, int]:
-    intersection = int(np.logical_and(first, second).sum())
-    first_area = int(first.sum())
-    second_area = int(second.sum())
+def mask_area(mask: np.ndarray) -> int:
+    return int(np.count_nonzero(mask))
 
-    return intersection, first_area, second_area
-
-def is_redundant(candidate: np.ndarray, kept_masks: list[np.ndarray], prompt: str) -> str | None:
-    for kept in kept_masks:
-        intersection, candidate_area, kept_area = mask_overlap_counts(candidate, kept)
+def is_redundant(
+        candidate: np.ndarray,
+        candidate_area: int,
+        kept_masks: list[np.ndarray],
+        kept_areas: list[int],
+        prompt: str
+    ) -> str | None:
+    for kept, kept_area in zip(kept_masks, kept_areas, strict=True):
+        intersection = mask_area(np.logical_and(candidate, kept))
         union = candidate_area + kept_area - intersection
 
         if union > 0 and intersection / union > IOU_DUPLICATE_LIMIT:
@@ -120,13 +127,15 @@ def filter_masks(
     stats = Counter()
     kept = []
     kept_by_role = {ROLE_FOOD: [], ROLE_NEGATIVE: []}
+    areas_by_role = {ROLE_FOOD: [], ROLE_NEGATIVE: []}
     caps = {ROLE_FOOD: MAX_FOOD_MASKS, ROLE_NEGATIVE: MAX_NEGATIVE_MASKS}
 
     for index in np.argsort(-confs):
         prompt = PROMPTS[int(class_ids[index])]
         role = ROLE_BY_PROMPT[prompt]
         mask = masks[index]
-        area_fraction = float(mask.sum()) / mask.size
+        area = mask_area(mask)
+        area_fraction = float(area) / mask.size
 
         if confs[index] < MIN_CONF_BY_PROMPT[prompt]:
             stats["low_conf"] += 1
@@ -136,7 +145,7 @@ def filter_masks(
             stats["area"] += 1
             continue
 
-        reason = is_redundant(mask, kept_by_role[role], prompt)
+        reason = is_redundant(mask, area, kept_by_role[role], areas_by_role[role], prompt)
 
         if reason is None and len(kept_by_role[role]) >= caps[role]:
             reason = "cap"
@@ -146,6 +155,7 @@ def filter_masks(
             continue
 
         kept_by_role[role].append(mask)
+        areas_by_role[role].append(area)
         kept.append(KeptMask(int(index), prompt, float(confs[index]), role, area_fraction))
 
     attach_food_overlap(kept, masks, kept_by_role[ROLE_FOOD])
@@ -167,8 +177,8 @@ def attach_food_overlap(
             continue
 
         negative = masks[item.index]
-        overlap = np.logical_and(negative, food_union).sum()
-        item.food_overlap = float(overlap) / max(int(negative.sum()), 1)
+        overlap = mask_area(np.logical_and(negative, food_union))
+        item.food_overlap = float(overlap) / max(mask_area(negative), 1)
 
 def mask_to_rle(mask: np.ndarray) -> dict:
     encoded = mask_utils.encode(np.asfortranarray(mask.astype(np.uint8)))
@@ -209,11 +219,16 @@ def rasterize_polygons(polygons: list[list[float]], height: int, width: int) -> 
 
     return canvas.astype(bool)
 
+def mask_bounds(mask: np.ndarray) -> tuple[int, int, int, int]:
+    column_hits = np.flatnonzero(mask.any(axis=0))
+    row_hits = np.flatnonzero(mask.any(axis=1))
+    left = int(column_hits[0])
+    top = int(row_hits[0])
+
+    return left, top, int(column_hits[-1]) - left + 1, int(row_hits[-1]) - top + 1
+
 def build_annotation(item: KeptMask, mask: np.ndarray, image_id: str, annotation_id: str) -> dict:
-    rows, columns = np.where(mask)
-    left, top = int(columns.min()), int(rows.min())
-    box_width = int(columns.max()) - left + 1
-    box_height = int(rows.max()) - top + 1
+    left, top, box_width, box_height = mask_bounds(mask)
 
     return {
         "id": annotation_id,
@@ -222,7 +237,7 @@ def build_annotation(item: KeptMask, mask: np.ndarray, image_id: str, annotation
         "segmentation": mask_to_rle(mask),
         "polygons": mask_to_polygons(mask),
         "bbox": [left, top, box_width, box_height],
-        "area": int(mask.sum()),
+        "area": mask_area(mask),
         "source": SOURCE_NAME,
         "reviewed": False,
         "prompt": item.prompt,
@@ -280,19 +295,19 @@ def predict_masks(predictor, pixels: np.ndarray) -> tuple[np.ndarray, np.ndarray
 
         return empty, np.zeros(0), np.zeros(0, dtype=np.int64)
 
-    masks = result.masks.data.cpu().numpy().astype(bool)
+    masks = result.masks.data.cpu().numpy().astype(bool, copy=False)
     confs = result.boxes.conf.cpu().numpy()
     class_ids = result.boxes.cls.cpu().numpy().astype(np.int64)
 
     return masks, confs, class_ids
 
-def label_one_image(
-        predictor,
-        image_path: Path,
-        record: dict
+def finish_image(
+        record: dict,
+        original_size: tuple[int, int],
+        shape: tuple,
+        detections: tuple
     ) -> tuple[dict, list[dict], list[dict], Counter]:
-    pixels, original_size = load_model_pixels(image_path)
-    masks, confs, class_ids = predict_masks(predictor, pixels)
+    masks, confs, class_ids = detections
     kept, stats = filter_masks(masks, confs, class_ids)
     instances = []
     negatives = []
@@ -312,14 +327,55 @@ def label_one_image(
         "source_id": record["source_id"],
         "original_width": original_size[0],
         "original_height": original_size[1],
-        "width": int(pixels.shape[1]),
-        "height": int(pixels.shape[0]),
+        "width": int(shape[1]),
+        "height": int(shape[0]),
         "n_food_masks": len(instances),
         "n_negatives": len(negatives),
         "no_food_found": len(instances) == 0
     }
 
     return image_record, instances, negatives, stats
+
+def label_one_image(
+        predictor,
+        image_path: Path,
+        record: dict
+    ) -> tuple[dict, list[dict], list[dict], Counter]:
+    pixels, original_size = load_model_pixels(image_path)
+    detections = predict_masks(predictor, pixels)
+
+    return finish_image(record, original_size, pixels.shape, detections)
+
+def submit_loads(loader: ThreadPoolExecutor, acquisition_dir: Path, iterator, loads: deque) -> None:
+    while len(loads) < LOOKAHEAD:
+        target = next(iterator, None)
+
+        if target is None:
+            return
+
+        loads.append((target, loader.submit(load_model_pixels, acquisition_dir / target["path"])))
+
+def label_stream(predictor, acquisition_dir: Path, targets: list[dict]):
+    iterator = iter(targets)
+    loads = deque()
+    pending = deque()
+
+    with ThreadPoolExecutor(max_workers=LOAD_THREADS) as loader:
+        with ThreadPoolExecutor(max_workers=FINISH_THREADS) as finisher:
+            submit_loads(loader, acquisition_dir, iterator, loads)
+
+            while loads:
+                target, load = loads.popleft()
+                submit_loads(loader, acquisition_dir, iterator, loads)
+                pixels, original_size = load.result()
+                detections = predict_masks(predictor, pixels)
+                pending.append(finisher.submit(finish_image, target, original_size, pixels.shape, detections))
+
+                while len(pending) > FINISH_WINDOW:
+                    yield pending.popleft().result()
+
+            while pending:
+                yield pending.popleft().result()
 
 def read_done_ids(shard_dir: Path) -> set[str]:
     done = set()
@@ -378,13 +434,17 @@ def sample_per_folder(targets: list[dict], per_folder: int, priority_ids: set[st
 def select_targets(
         data_root: Path,
         source_ids: list[str],
-        per_folder: int | None = None
+        per_folder: int | None = None,
+        selection_ids: set[str] | None = None
     ) -> list[dict]:
     work_dir = data_root / WORK_DIR_NAME
     kept = pl.read_parquet(find_latest_flags(work_dir)).filter(pl.col("keep"))
     targets = kept.filter(pl.col("source_id").is_in(source_ids))
     targets = targets.unique(subset=["image_id"], keep="first").sort("path")
     target_rows = targets.select(["image_id", "path", "source_id"]).to_dicts()
+
+    if selection_ids is not None:
+        target_rows = [row for row in target_rows if row["image_id"] in selection_ids]
 
     if per_folder is None:
         return target_rows
@@ -423,7 +483,8 @@ def run_labelling(
         data_root: Path,
         source_ids: list[str],
         limit: int | None,
-        per_folder: int | None = None
+        per_folder: int | None = None,
+        selection_ids: set[str] | None = None
     ) -> tuple[Counter, int, float]:
     free_bytes = shutil.disk_usage(data_root).free
 
@@ -435,7 +496,7 @@ def run_labelling(
     done_ids = read_done_ids(shard_dir)
     targets = []
 
-    for target in select_targets(data_root, source_ids, per_folder):
+    for target in select_targets(data_root, source_ids, per_folder, selection_ids):
         if target["image_id"] not in done_ids:
             targets.append(target)
 
@@ -448,12 +509,10 @@ def run_labelling(
     started = time.time()
     acquisition_dir = data_root / ACQUISITION_DIR_NAME
 
-    for position, target in enumerate(targets, start=1):
-        image_record, instances, negatives, image_stats = label_one_image(
-            predictor,
-            acquisition_dir / target["path"],
-            target
-        )
+    results = label_stream(predictor, acquisition_dir, targets)
+
+    for position, result in enumerate(results, start=1):
+        image_record, instances, negatives, image_stats = result
         stats.update(image_stats)
         shard["images"].append(image_record)
         shard["instances"].extend(instances)
@@ -541,8 +600,13 @@ def main(argv: list[str] | None = None) -> list[str]:
     parser.add_argument("--others", action="store_true")
     parser.add_argument("--per-folder", type=int)
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--selection", type=Path)
     arguments = parser.parse_args(argv)
     source_ids = arguments.source_id or list(PILOT_SOURCE_IDS)
+    selection_ids = None
+
+    if arguments.selection is not None:
+        selection_ids = set(pl.read_parquet(arguments.selection)["image_id"].to_list())
 
     if arguments.others:
         source_ids = list_non_pilot_source_ids(arguments.data_root)
@@ -559,7 +623,8 @@ def main(argv: list[str] | None = None) -> list[str]:
         arguments.data_root,
         source_ids,
         arguments.limit,
-        arguments.per_folder
+        arguments.per_folder,
+        selection_ids
     )
     store_dir = arguments.data_root / STORE_DIR_NAME
     totals = merge_shards(store_dir / SHARD_DIR_NAME, store_dir)
