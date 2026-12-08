@@ -1,3 +1,18 @@
 <resources>
     <string name="app_name">CalorEye</string>
+    <string name="take_photo">Take Photo</string>
+    <string name="choose_photo">Choose Photo</string>
+    <string name="server_settings">Settings</string>
+    <string name="analyzing_plate">Analyzing plate…</string>
+    <string name="loading_models">Loading models…</string>
+    <string name="no_food_found">No food items detected.</string>
+    <string name="not_food_message">It\'s not food</string>
+    <string name="inference_mode_label">Inference mode</string>
+    <string name="mode_on_device">On device</string>
+    <string name="mode_server">Server</string>
+    <string name="server_url_title">Backend server URL</string>
+    <string name="server_url_hint">http://10.0.2.2:8000</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="camera_permission_denied">Camera permission is required to take a photo.</string>
 </resources>

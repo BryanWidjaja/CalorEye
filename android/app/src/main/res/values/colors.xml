@@ -2,4 +2,9 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="charcoal">#FF222222</color>
+    <color name="charcoal_muted">#FF666666</color>
+    <color name="gray_border">#FFD6D6D6</color>
+    <color name="gray_surface">#FFF5F5F5</color>
+    <color name="gray_card">#FFFAFAFA</color>
 </resources>
