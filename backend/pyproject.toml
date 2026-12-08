@@ -1,0 +1,64 @@
+[project]
+name = "caloreye-backend"
+version = "0.1.0"
+description = "CalorEye local demo backend: SAM 3 items, SigLIP 2 zero-shot names, nutrition lookup"
+authors = [
+    { name = "Bryan Widjaja", email = "crz.github@gmail.com" }
+]
+requires-python = ">=3.12.3,<3.13"
+dependencies = [
+    "caloreye",
+    "fastapi>=0.163.1",
+    "python-multipart>=0.0.33",
+    "torch==2.14.0",
+    "torchvision==0.29.0",
+    "uvicorn>=0.54.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+    "ruff>=0.16.8",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[tool.uv.sources]
+caloreye = { path = "../ml", editable = true }
+torch = [{ index = "pytorch-cu126", marker = "sys_platform == 'win32' or sys_platform == 'linux'" }]
+torchvision = [{ index = "pytorch-cu126", marker = "sys_platform == 'win32' or sys_platform == 'linux'" }]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project.scripts]
+caloreye-backend = "caloreye_backend.cli:main"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "N", "ERA", "C90", "PLR0913", "PLR2004", "T20", "SLF", "BLE"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+lines-after-imports = 1
+known-first-party = ["caloreye_backend"]
+known-third-party = ["caloreye"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.ruff.lint.pylint]
+max-args = 5
+
+[tool.ruff.lint.per-file-ignores]
+"src/caloreye_backend/cli.py" = ["T201"]
+"tests/*" = ["PLR2004", "SLF001"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,107 @@
+class_id,name_id,name_en,kcal_per_100g,protein_g_per_100g,carbs_g_per_100g,fat_g_per_100g,default_portion_g,status,source
+1,Nasi putih,steamed white rice,175,2.1,40.6,0.1,150,[provisional],Kemenkes cooked rice 175 kcal/100g; macros TKPI id 108 (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+2,Nasi goreng,Indonesian fried rice,276,3.2,30.2,3.2,200,[provisional],TKPI Nasi Goreng (id 924) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+5,Ayam goreng,Indonesian fried chicken,298,34.2,0.1,16.8,100,[provisional],TKPI 2017 mirror fried chicken (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+6,Ayam geprek,Indonesian smashed fried chicken with chili,263,17.61,7.6,17.99,120,[provisional],Kementan Fokus Hilir Aug 2022 p.49 (https://ditjenpkh.pertanian.go.id/storage/master/file/CQFWMuQZ_FA_Fokus_Hilir_v11_Agustus.pdf)
+7,Ayam bakar,Indonesian grilled chicken,,,,,,missing,no verified TKPI or USDA match
+8,Ayam penyet,Indonesian pressed fried chicken with sambal,,,,,,missing,no verified TKPI or USDA match
+9,Mie ayam,Indonesian chicken noodle soup,102,6.2,10.5,3.9,300,[provisional],TKPI Mie ayam (id 893) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+10,Bakso kuah,Indonesian meatball soup,76,4.1,9.2,2.5,250,[provisional],TKPI Bakso (id 64) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+11,Mie goreng,Indonesian fried noodles,172,,,,250,[provisional],nutrition_v0 derived 430 kcal per 250g plate [est.]
+12,Mi instan kuah,instant noodle soup,,,,,,missing,no verified TKPI or USDA match
+13,Soto ayam,Indonesian chicken soto soup,,,,,,missing,no verified TKPI or USDA match
+14,Bubur ayam,Indonesian chicken congee,,,,,,missing,no verified TKPI or USDA match
+15,Nasi uduk,coconut steamed rice,253.3,4.3,11.7,21,150,[provisional],TKPI Nasi Uduk (id 930) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+16,Sate ayam,chicken satay with peanut sauce,,,,,,missing,no verified TKPI or USDA match
+17,Tempe goreng,fried tempeh,328,18.4,12.8,23.2,60,[provisional],TKPI Tempe Goreng (id 1234) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+18,Tahu goreng,fried tofu,115,9.7,2.5,8.5,60,[provisional],TKPI Tahu goreng (id 1187) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+19,Telur dadar,omelette,251,16.3,1.4,19.4,60,[provisional],TKPI Telur Ayam dadar (id 1219) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+20,Telur ceplok,fried sunny side up egg,383,15.1,8.3,32.9,55,[provisional],TKPI Telur Ayam ceplok (id 1218) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+21,Gado-gado,gado-gado vegetable salad with peanut sauce,137,6.1,21,3.2,200,[provisional],TKPI Gado-gado (id 356) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+22,Pecel sayur,pecel vegetable salad with peanut sauce,,,,,,missing,no verified TKPI or USDA match
+23,Siomay Bandung,steamed fish dumplings with peanut sauce,95.3,4.4,14.4,2.2,150,[provisional],TKPI Siomay (id 1141) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+24,Batagor,fried fish dumplings with peanut sauce,,,,,,missing,no verified TKPI or USDA match
+25,Seblak,seblak spicy kerupuk soup,,,,,,missing,no verified TKPI or USDA match
+26,Cilok,cilok tapioca balls,,,,,,missing,no verified TKPI or USDA match
+27,Martabak manis,Indonesian sweet thick pancake,265.3,4.7,49.3,5.5,120,[provisional],TKPI Martabak manis (id 876) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+28,Martabak telur,Indonesian savory stuffed egg pancake,200,8.9,29.5,5.1,120,[provisional],TKPI Martabak Telur (id 879) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+29,Pisang goreng,fried banana fritters,220,2.3,6.3,2.3,80,[provisional],TKPI Pisang Goreng (id 1002) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+30,Bakwan sayur,vegetable fritters,280,8.2,39,10.2,60,[provisional],TKPI Bakwan (id 66) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+31,Nasi kuning,turmeric yellow rice,,,,,,missing,no verified TKPI or USDA match
+34,Nasi kucing,nasi kucing small rice packet,,,,,,missing,no verified TKPI or USDA match
+35,Ketoprak,ketoprak tofu and vermicelli with peanut sauce,153,7.9,13,7.7,200,[provisional],TKPI Ketoprak (id 763) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+36,Kupat tahu,kupat tahu rice cake and tofu with peanut sauce,109.6,2.6,18.6,2.6,200,[provisional],TKPI Ketupat Tahu (id 766) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+37,Lontong sayur,lontong sayur rice cake in vegetable coconut soup,,,,,,missing,no verified TKPI or USDA match
+38,Opor ayam,opor ayam coconut chicken curry,,,,,,missing,no verified TKPI or USDA match
+39,Rendang daging,beef rendang,193,22.6,7.8,7.9,100,[provisional],TKPI 2017 Rendang sapi masakan id 1045 (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+40,Rawon,rawon black beef soup,60,5.4,4,2.5,250,[provisional],TKPI Rawon masakan (id 1037) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+42,Soto Lamongan,Soto Lamongan chicken soup,,,,,,missing,no verified TKPI or USDA match
+44,Sop ayam,Indonesian clear chicken soup,,,,,,missing,no verified TKPI or USDA match
+51,Lele goreng,fried catfish,252,19.9,0,19.1,120,[provisional],TKPI Ikan Lele goreng (id 468) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+52,Ikan goreng,fried whole fish,,,,,,missing,no verified TKPI or USDA match
+53,Ikan bakar,grilled fish,,,,,,missing,no verified TKPI or USDA match
+55,Semur daging,Indonesian beef semur stew,,,,,,missing,no verified TKPI or USDA match
+56,Telur balado,hard-boiled egg in red chili sauce,,,,,,missing,no verified TKPI or USDA match
+57,Telur pindang,spiced braised egg,,,,,,missing,no verified TKPI or USDA match
+58,Perkedel kentang,Indonesian potato patty,,,,,,missing,no verified TKPI or USDA match
+59,Tempe orek,sweet stir-fried tempeh,,,,,,missing,no verified TKPI or USDA match
+60,Tempe bacem,sweet braised tempeh,,,,,,missing,no verified TKPI or USDA match
+61,Tahu bacem,sweet braised tofu,,,,,,missing,no verified TKPI or USDA match
+62,Sayur asem,sayur asem tamarind vegetable soup,29,0.7,5,0.6,200,[provisional],TKPI Sayur asem (id 1113) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+63,Sayur lodeh,sayur lodeh coconut vegetable soup,,,,,,missing,no verified TKPI or USDA match
+64,Capcay,stir-fried mixed vegetables,,,,,,missing,no verified TKPI or USDA match
+65,Tumis kangkung,stir-fried water spinach,52,1.8,3,3.6,100,[provisional],TKPI Kangkung tumis (id 677) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+66,Tumis buncis,stir-fried green beans,30,2.2,6.4,0.2,100,[provisional],TKPI Buncis rebus (id 183) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+67,Urap sayur,urap steamed vegetables with spiced coconut,,,,,,missing,no verified TKPI or USDA match
+72,Kerupuk,Indonesian kerupuk crackers,350,0.5,85.9,0.2,25,[provisional],TKPI Kerupuk Aci (id 737) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+73,Rempeyek kacang,peanut brittle crackers,513,17.5,44.3,32.5,30,[provisional],TKPI Kacang Tanah rempeyek (id 650) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+74,Tahu isi,stuffed fried tofu,,,,,,missing,no verified TKPI or USDA match
+75,Tempe mendoan,battered fried tempeh,,,,,,missing,no verified TKPI or USDA match
+76,Risoles,risoles crumbed pastry roll,335,5.3,70.5,3.5,60,[provisional],TKPI Risoles (id 1048) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+77,Pastel,pastel fried stuffed pastry,307,4.5,42.4,13.3,60,[provisional],TKPI Pastel (id 965) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+79,Cireng,cireng fried tapioca snack,,,,,,missing,no verified TKPI or USDA match
+80,Cimol,cimol fried tapioca balls,,,,,,missing,no verified TKPI or USDA match
+82,Basreng,basreng fried meatball chips,,,,,,missing,no verified TKPI or USDA match
+84,Sosis bakar,grilled sausage skewer,,,,,,missing,no verified TKPI or USDA match
+85,Nasi bakar,nasi bakar grilled spiced rice in banana leaf,,,,,,missing,no verified TKPI or USDA match
+86,Mi instan goreng,instant fried noodles,,,,,,missing,no verified TKPI or USDA match
+87,Bakmi Jawa,Javanese bakmi noodles,,,,,,missing,no verified TKPI or USDA match
+88,Kwetiau goreng,fried flat rice noodles,,,,,,missing,no verified TKPI or USDA match
+89,Bihun goreng,fried rice vermicelli,154,3,25.5,4.5,200,[provisional],TKPI Bihun Goreng (id 138) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+91,Gudeg,gudeg young jackfruit stew,160,3.3,16,9.2,150,[provisional],TKPI Gudeg sayur (id 389) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+95,Nasi ayam katsu,chicken katsu with rice,,,,,,missing,no verified TKPI or USDA match
+96,Dimsum ayam,chicken dim sum,,,,,,missing,no verified TKPI or USDA match
+97,Donat,donut,426,5.2,47.1,24.9,60,[provisional],USDA FoodData Central (https://fdc.nal.usda.gov/fdc-app.html#/food-details/174992/nutrients)
+98,Roti bakar,grilled toast,248,8,50,1.2,70,[provisional],TKPI Roti Putih (id 1051) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+99,Klepon,klepon glutinous rice ball,,,,,,missing,no verified TKPI or USDA match
+B1,Beef burger,beef burger,258,10.6,32.5,9.5,200,[provisional],TKPI 2017 Beef burger id 91 (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+B3,Kentang goreng,french fries,290,3.31,39.5,13.2,115,[provisional],USDA FoodData Central (https://fdc.nal.usda.gov/fdc-app.html#/food-details/169009/nutrients)
+B4,Nugget ayam,chicken nuggets,,,,,,missing,no verified TKPI or USDA match
+B5,Pizza slice,pizza slice,266,11.0,33.0,9.7,110,[provisional],USDA FoodData Central (https://fdc.nal.usda.gov/fdc-app.html#/food-details/173292/nutrients)
+B6,Spaghetti / pasta,spaghetti pasta,,,,,,missing,no verified TKPI or USDA match
+B7,Ramen / ramyun,ramen noodle soup,66,1.53,9.04,2.64,350,[provisional],USDA FoodData Central (https://fdc.nal.usda.gov/fdc-app.html#/food-details/2709152/nutrients)
+B8,Sushi / sashimi,sushi,,,,,,missing,no verified TKPI or USDA match
+B9,Sandwich / toast sandwich,sandwich,,,,,,missing,no verified TKPI or USDA match
+B10,Hot dog,hot dog,233,19.61,7.7,13.73,100,[provisional],USDA FoodData Central (https://fdc.nal.usda.gov/fdc-app.html#/food-details/2707470/nutrients)
+B11,Kebab / burrito / wrap,kebab wrap,219,11.12,23.87,8.54,180,[provisional],USDA FoodData Central (https://fdc.nal.usda.gov/fdc-app.html#/food-details/2708534/nutrients)
+B12,Steak,beef steak,,,,,,missing,no verified TKPI or USDA match
+B13,Western salad,garden salad,,,,,,missing,no verified TKPI or USDA match
+B17,Croissant / pastry,croissant,,,,,,missing,no verified TKPI or USDA match
+B18,Cake slice / bolu / brownies,cake slice,371,5.3,53.4,15.1,80,[provisional],USDA FoodData Central (https://fdc.nal.usda.gov/fdc-app.html#/food-details/172697/nutrients)
+B20,Pancake / waffle,pancakes,227,6.4,28.3,9.7,110,[provisional],USDA FoodData Central (https://fdc.nal.usda.gov/fdc-app.html#/food-details/175009/nutrients)
+B21,Ice cream,ice cream,207,3.5,23.6,11.0,90,[provisional],USDA FoodData Central (https://fdc.nal.usda.gov/fdc-app.html#/food-details/19095/nutrients)
+B25,Lontong / ketupat,lontong rice cake,,,,,,missing,no verified TKPI or USDA match
+B59,Telur rebus,boiled egg,,,,,,missing,no verified TKPI or USDA match
+B86,Pisang,banana,99,1.2,25.8,0.2,100,[provisional],TKPI Pisang Ambon (id 998) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+N3,Nasi lemak,nasi lemak coconut rice,,,,,,missing,no verified TKPI or USDA match
+N13,Bakso bakar / pentol,grilled meatball skewers,,,,,,missing,no verified TKPI or USDA match
+N19,Ayam suwir / ayam rebus,shredded chicken,,,,,,missing,no verified TKPI or USDA match
+N21,Chicken teriyaki / rice bowl,chicken teriyaki,168,13,7.5,9.6,150,[provisional],TKPI Chicken teriyaki masakan (id 210) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+N23,Chicken wings / Korean fried chicken,fried chicken wings,324,19.87,10.94,21.81,120,[provisional],USDA FoodData Central (https://fdc.nal.usda.gov/fdc-app.html#/food-details/173628/nutrients)
+N28,Gurame asam manis,sweet and sour fried gourami fish,192,12.7,12.7,10.1,180,[provisional],TKPI Gurame asem manis masakan (id 402) (https://github.com/aceedu/nutrisi-pangan-indonesia/blob/main/Nutrisi%20pangan%20Indonesia.csv)
+N36,Brokoli / kembang kol rebus,steamed broccoli,,,,,,missing,no verified TKPI or USDA match
+N38,Telur orak-arik,scrambled eggs,149,9.99,1.61,10.98,100,[provisional],USDA FoodData Central (https://fdc.nal.usda.gov/fdc-app.html#/food-details/172187/nutrients)
+N40,Tahu bulat,fried round tofu,,,,,,missing,no verified TKPI or USDA match
+N44,Kroket,croquette,,,,,,missing,no verified TKPI or USDA match
+N58,Cheesecake / tiramisu,cheesecake,,,,,,missing,no verified TKPI or USDA match
+N61,Alpukat toast / roti gandum,avocado toast,,,,,,missing,no verified TKPI or USDA match
