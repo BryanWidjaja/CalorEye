@@ -1,15 +1,13 @@
 from dataclasses import dataclass
-from pathlib import Path
 
 import cv2
 import numpy as np
 import torch
 import torch.nn.functional as functional
-from PIL import Image, ImageOps
 
-INPUT_SIZE = 640
-LETTERBOX_FILL = 114
-PIXEL_SCALE = 255
+from caloreye import preprocess
+from caloreye.preprocess import LetterboxParams
+
 BOX_CHANNEL_COUNT = 4
 MASK_CHANNEL_COUNT = 32
 DETECTION_TENSOR_RANK = 3
@@ -20,19 +18,10 @@ DEFAULT_MAX_DETECTIONS = 300
 DEFAULT_MASK_IOU_THRESHOLD = 0.8
 DEFAULT_CONTAINMENT_THRESHOLD = 0.9
 DEFAULT_BOX_IOU_GUARD = 0.5
-ROUNDING_BIAS = 0.1
 
-@dataclass(frozen=True)
-class LetterboxParams:
-    original_width_px: int
-    original_height_px: int
-    input_width_px: int
-    input_height_px: int
-    resized_width_px: int
-    resized_height_px: int
-    pad_left_px: int
-    pad_top_px: int
-    scale: float
+load_image_rgb = preprocess.load_image_rgb
+calculate_letterbox = preprocess.calculate_letterbox
+prepare_stage_one_input = preprocess.prepare_stage_one_input
 
 @dataclass(frozen=True)
 class DecodeSettings:
@@ -56,49 +45,6 @@ class Candidate:
     score: float
     class_id: int
     anchor_index: int
-
-def load_image_rgb(image_path: Path) -> np.ndarray:
-    with Image.open(image_path) as source:
-        image_rgb = np.asarray(ImageOps.exif_transpose(source).convert("RGB"))
-
-    return image_rgb
-
-def calculate_letterbox(original_width_px: int, original_height_px: int) -> LetterboxParams:
-    scale = min(INPUT_SIZE / original_width_px, INPUT_SIZE / original_height_px)
-    resized_width_px = round(original_width_px * scale)
-    resized_height_px = round(original_height_px * scale)
-    horizontal_padding = (INPUT_SIZE - resized_width_px) / 2
-    vertical_padding = (INPUT_SIZE - resized_height_px) / 2
-
-    return LetterboxParams(
-        original_width_px=original_width_px,
-        original_height_px=original_height_px,
-        input_width_px=INPUT_SIZE,
-        input_height_px=INPUT_SIZE,
-        resized_width_px=resized_width_px,
-        resized_height_px=resized_height_px,
-        pad_left_px=round(horizontal_padding - ROUNDING_BIAS),
-        pad_top_px=round(vertical_padding - ROUNDING_BIAS),
-        scale=scale
-    )
-
-def prepare_stage_one_input(image_rgb: np.ndarray) -> tuple[torch.Tensor, LetterboxParams]:
-    original_height_px, original_width_px = image_rgb.shape[:2]
-    params = calculate_letterbox(original_width_px, original_height_px)
-    resized = cv2.resize(
-        image_rgb,
-        (params.resized_width_px, params.resized_height_px),
-        interpolation=cv2.INTER_LINEAR
-    )
-    canvas = np.full((INPUT_SIZE, INPUT_SIZE, 3), LETTERBOX_FILL, dtype=np.uint8)
-    bottom_px = params.pad_top_px + params.resized_height_px
-    right_px = params.pad_left_px + params.resized_width_px
-    canvas[params.pad_top_px:bottom_px, params.pad_left_px:right_px] = resized
-
-    channels_first = np.ascontiguousarray(canvas.transpose(2, 0, 1))
-    input_tensor = torch.from_numpy(channels_first).float().div(PIXEL_SCALE).unsqueeze(0)
-
-    return input_tensor.contiguous(), params
 
 def convert_xywh_to_xyxy(boxes_xywh: np.ndarray) -> np.ndarray:
     boxes_xyxy = boxes_xywh.copy()

@@ -4,7 +4,6 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-import cv2
 import numpy as np
 import timm
 import torch
@@ -13,6 +12,7 @@ from PIL import Image, ImageDraw
 from ultralytics import YOLO
 
 from caloreye.paths import get_data_root_dir
+from caloreye.preprocess import prepare_stage_two_input
 from caloreye.stage1 import decode
 
 MODEL_DIR_NAME = "models"
@@ -26,12 +26,8 @@ PREDICTION_IMAGE_COUNT = 10
 ABSOLUTE_TOLERANCE = 1e-4
 RELATIVE_TOLERANCE = 1e-3
 COCO_CLASS_COUNT = 80
-STAGE_TWO_SIZE = 224
 STAGE_TWO_CLASS_COUNT = 7
-STAGE_TWO_PADDING = 128
 PIXEL_SCALE = 255
-STAGE_TWO_MEAN = 0.5
-STAGE_TWO_STD = 0.5
 NANOSECONDS_PER_MILLISECOND = 1_000_000
 COCO_WEIGHTS_NAME = "yolo26n-seg.pt"
 FOOD_WEIGHTS_NAME = "yolo26n-seg-food.pt"
@@ -103,27 +99,6 @@ def select_real_images(image_count: int, source_ids: tuple = SOURCE_IDS) -> list
         raise FileNotFoundError(f"Expected {image_count} real acquisition images")
 
     return image_paths[:image_count]
-
-def prepare_stage_two_input(image_rgb: np.ndarray) -> torch.Tensor:
-    original_height, original_width = image_rgb.shape[:2]
-    square_size = max(original_height, original_width)
-    top_padding = (square_size - original_height) // 2
-    left_padding = (square_size - original_width) // 2
-    square_image = np.full((square_size, square_size, 3), STAGE_TWO_PADDING, dtype=np.uint8)
-    square_image[
-        top_padding:top_padding + original_height,
-        left_padding:left_padding + original_width
-    ] = image_rgb
-    resized_image = cv2.resize(
-        square_image,
-        (STAGE_TWO_SIZE, STAGE_TWO_SIZE),
-        interpolation=cv2.INTER_LINEAR
-    )
-    channels_first = np.ascontiguousarray(resized_image.transpose(2, 0, 1))
-    input_tensor = torch.from_numpy(channels_first).float().div(PIXEL_SCALE)
-    input_tensor = (input_tensor - STAGE_TWO_MEAN) / STAGE_TWO_STD
-
-    return input_tensor.unsqueeze(0).contiguous()
 
 def load_runtime_method(program_path: Path):
     return Runtime.get().load_program(str(program_path)).load_method("forward")

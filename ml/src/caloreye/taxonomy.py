@@ -29,7 +29,20 @@ NOT_FOOD_NAME_ID = "Bukan makanan"
 NOT_FOOD_NAME_EN = "Not food"
 NOT_FOOD_NOTE = "reserved stage two class, no image folder"
 EXPECTED_PILOT_COUNT = 6
-EXPECTED_ROW_COUNT = 268
+EXPECTED_ROW_COUNT = 309
+FAMILY_PREFIX = "fam-"
+CONFUSABLE_PAIRS = (
+    ("13", "42"),
+    ("15", "N3"),
+    ("60", "61"),
+    ("35", "36"),
+    ("6", "8"),
+    ("52", "53"),
+    ("87", "11"),
+    ("N23", "5"),
+    ("B18", "N58")
+)
+CHICKEN_FAMILY = ("5", "6", "7", "8", "54", "N23")
 
 @dataclass
 class ClassRow:
@@ -42,6 +55,43 @@ class ClassRow:
     stage2_class: bool
     pilot: bool
     notes: str
+    admitted: bool = False
+    group_id: str = ""
+
+def find_family_root(parents: dict[str, str], source_id: str) -> str:
+    root_id = source_id
+
+    while parents[root_id] != root_id:
+        root_id = parents[root_id]
+
+    return root_id
+
+def build_family_groups() -> dict[str, str]:
+    parents = {}
+    chicken_links = [(CHICKEN_FAMILY[0], member_id) for member_id in CHICKEN_FAMILY[1:]]
+
+    for first_id, second_id in list(CONFUSABLE_PAIRS) + chicken_links:
+        parents.setdefault(first_id, first_id)
+        parents.setdefault(second_id, second_id)
+        first_root = find_family_root(parents, first_id)
+        second_root = find_family_root(parents, second_id)
+
+        if first_root == second_root:
+            continue
+
+        parents[max(first_root, second_root)] = min(first_root, second_root)
+
+    family_groups = {}
+
+    for source_id in parents:
+        family_groups[source_id] = FAMILY_PREFIX + find_family_root(parents, source_id)
+
+    return family_groups
+
+FAMILY_GROUP_IDS = build_family_groups()
+
+def group_id_for_source(source_id: str) -> str:
+    return FAMILY_GROUP_IDS.get(source_id, source_id)
 
 def split_item_names(item_text: str) -> tuple[str, str]:
     english_parts = PARENTHESES_PATTERN.findall(item_text)
@@ -73,7 +123,9 @@ def parse_table_row(line: str) -> ClassRow | None:
         wave=cells[WAVE_COLUMN],
         stage2_class=is_pilot,
         pilot=is_pilot,
-        notes=cells[NOTE_COLUMN]
+        notes=cells[NOTE_COLUMN],
+        admitted=is_pilot,
+        group_id=group_id_for_source(source_id)
     )
 
 def parse_needs_list(markdown_text: str) -> list[ClassRow]:
@@ -113,7 +165,9 @@ def build_class_rows(needs_text: str, additions_text: str) -> list[ClassRow]:
             wave="",
             stage2_class=False,
             pilot=False,
-            notes=NOT_FOOD_NOTE
+            notes=NOT_FOOD_NOTE,
+            admitted=False,
+            group_id=NOT_FOOD_SOURCE_ID
         )
     )
 
@@ -131,6 +185,7 @@ def write_class_map(rows: list[ClassRow], output_path: Path) -> None:
             record = asdict(row)
             record["stage2_class"] = str(row.stage2_class).lower()
             record["pilot"] = str(row.pilot).lower()
+            record["admitted"] = str(row.admitted).lower()
             writer.writerow(record)
 
 def read_class_map(input_path: Path) -> list[ClassRow]:
@@ -138,6 +193,7 @@ def read_class_map(input_path: Path) -> list[ClassRow]:
 
     with input_path.open("r", encoding="utf-8", newline="") as handle:
         for record in csv.DictReader(handle):
+            group_id = record.get("group_id") or group_id_for_source(record["source_id"])
             rows.append(
                 ClassRow(
                     source_id=record["source_id"],
@@ -148,7 +204,9 @@ def read_class_map(input_path: Path) -> list[ClassRow]:
                     wave=record["wave"],
                     stage2_class=record["stage2_class"] == "true",
                     pilot=record["pilot"] == "true",
-                    notes=record["notes"]
+                    notes=record["notes"],
+                    admitted=record.get("admitted") == "true",
+                    group_id=group_id
                 )
             )
 

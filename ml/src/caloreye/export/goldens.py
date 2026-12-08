@@ -6,8 +6,11 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from caloreye.export.parity import prepare_stage_two_input
-from caloreye.stage1 import decode
+from caloreye.preprocess import (
+    crop_box_with_margin,
+    prepare_stage_one_input,
+    prepare_stage_two_input,
+)
 
 EXIF_ORIENTATION_TAG = 274
 EXIF_NORMAL = 1
@@ -26,7 +29,6 @@ SOURCE_HEIGHT = 2
 SOURCE_WIDTH = 3
 CROP_IMAGE_WIDTH = 9
 CROP_IMAGE_HEIGHT = 4
-CROP_MARGIN_FRACTION = 0.2
 JSON_INDENT = 2
 LETTERBOX_CASES = (
     ("portrait", 3, 9),
@@ -80,18 +82,6 @@ def encoded_png_with_orientation(pixels: np.ndarray, orientation: int) -> np.nda
 
     return np.frombuffer(buffer.getvalue(), dtype=np.uint8)
 
-def crop_box_with_margin(box: tuple, image_width: int, image_height: int) -> tuple:
-    left, top, right, bottom = box
-    horizontal_margin = (right - left) * CROP_MARGIN_FRACTION
-    vertical_margin = (bottom - top) * CROP_MARGIN_FRACTION
-
-    return (
-        max(0, int(np.floor(left - horizontal_margin))),
-        max(0, int(np.floor(top - vertical_margin))),
-        min(image_width, int(np.ceil(right + horizontal_margin))),
-        min(image_height, int(np.ceil(bottom + vertical_margin)))
-    )
-
 def add_exif_vectors(vectors: dict) -> None:
     pixels = source_pixels()
 
@@ -103,7 +93,7 @@ def add_letterbox_vectors(vectors: dict, metadata: dict) -> None:
     for case_name, width, height in LETTERBOX_CASES:
         pixels = np.arange(width * height * PIXEL_CHANNEL_COUNT, dtype=np.uint8)
         pixels = pixels.reshape(height, width, PIXEL_CHANNEL_COUNT)
-        packed, params = decode.prepare_stage_one_input(pixels)
+        packed, params = prepare_stage_one_input(pixels)
         vectors[f"letterbox_source_{case_name}"] = pixels
         vectors[f"letterbox_packed_{case_name}"] = packed.numpy()
         metadata[f"letterbox_{case_name}"] = vars(params)

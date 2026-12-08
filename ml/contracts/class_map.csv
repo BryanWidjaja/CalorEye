@@ -1,269 +1,310 @@
-source_id,name_id,name_en,tier,plan,wave,stage2_class,pilot,notes
-1,Nasi putih,,B,own,1,true,true,white blob; also sits under every other dish; foreign rice differs. Public credit capped at 300
-2,Nasi goreng,,C,own,2,false,false,"huge variation (kampung/seafood/gila/merah); vs nasi kuning, mie goreng"
-3,Nasi campur / rames,,P,comp,2,false,false,"a plate, not a class (D-26): annotate every side separately"
-4,Nasi Padang,,P,comp,2,false,false,many small sides; rendang/gulai/daun singkong/sambal ijo each must be boxed
-5,Ayam goreng,= pilot fried chicken,C,own,1,true,true,two looks: crumb-crispy vs bumbu-kuning home style; need >=300 of each; vs geprek/penyet
-6,Ayam geprek,,C,own,1,true,true,"vs penyet and crispy chicken: same chicken, differs by sambal topping; 855 still missing"
-7,Ayam bakar,,C,own,2,false,false,vs ayam kecap/bacem/panggang; glaze colour changes with light
-8,Ayam penyet,,C,var,2,false,false,near-identical to geprek (merge candidate): keep as variant unless confusion <10%
-9,Mie ayam,,C,own,2,false,false,"vs bakmi Jawa, mie pedas, bakso bowl; toppings change look"
-10,Bakso kuah,,B,own,2,false,false,bakso urat/telur/halus vary; vs mie ayam bakso
-11,Mie goreng,,C,own,1,true,true,"vs bakmi goreng, mi instan goreng, kwetiau, bihun; colour from kecap"
-12,Mi instan kuah,,C,own,3,false,false,brand packs differ; looks like any mie kuah
-13,Soto ayam,,C,own,2,false,false,"vs soto Lamongan, sop ayam; broth colour only cue"
-14,Bubur ayam,,B,own,2,false,false,topping layers; vs bubur kacang hijau/ketan hitam (sweet)
-15,Nasi uduk,,C,var,3,false,false,coconut rice nearly identical to nasi putih in photo; context sides decide
-16,Sate ayam,,B,own,2,false,false,skewer count and sauce vary; vs taichan/kambing
-17,Tempe goreng,,B,own,2,false,false,"vs mendoan, bacem, orek"
-18,Tahu goreng,,B,own,2,false,false,"vs tahu isi, tahu bacem, tahu sumedang"
-19,Telur dadar,,B,own,2,false,false,folded vs flat; with/without vegetables
-20,Telur ceplok,,Ap,own,2,false,false,fried egg is distinct; sunny/over-hard both needed
-21,Gado-gado,,B,own,2,false,false,"vs pecel, ketoprak, karedok: same peanut sauce"
-22,Pecel sayur,,C,own,3,false,false,vs gado-gado/urap/karedok; cooked greens under sauce
-23,Siomay Bandung,,B,own,2,false,false,plate of mixed pieces: potato/egg/tofu/cabbage must be boxed separately
-24,Batagor,,B,own,2,false,false,vs fried tahu/siomay goreng
-25,Seblak,,B,own,2,false,false,orange broth with cracker; varied toppings
-26,Cilok,,C,grp,3,false,false,small balls; vs cimol/cilor/bakso aci (grp: bola_aci)
-27,Martabak manis,,B,own,2,false,false,cut slices of many toppings
-28,Martabak telur,,B,own,2,false,false,vs lumpia/pastel when cut
-29,Pisang goreng,,A,own,2,false,false,distinct; need crumb-coated and plain
-30,Bakwan sayur,,C,grp,3,false,false,fritter family (bala-bala/ote-ote/perkedel)
-31,Nasi kuning,,B,own,2,false,false,"turmeric colour; vs nasi uduk, nasi goreng"
-32,Nasi liwet Solo,,P,comp,3,false,false,plate set; rice itself looks like uduk
-33,Nasi timbel,,P,comp,3,false,false,banana-leaf wrap hides rice
-34,Nasi kucing,,P,comp,3,false,false,tiny wrapped packets; wrapper hides contents
-35,Ketoprak,,C,own,3,false,false,"vs gado-gado, kupat tahu, lontong sayur"
-36,Kupat tahu,,C,own,3,false,false,vs ketoprak
-37,Lontong sayur,,C,own,3,false,false,vs opor/sayur lodeh with lontong
-38,Opor ayam,,C,own,2,false,false,"vs gulai ayam, soto santan, ayam kuning"
-39,Rendang daging,= pilot rendang,C,own,1,true,true,"vs semur, gulai, kalio, empal; dark stew on rice"
-40,Rawon,,B,own,2,false,false,black broth is distinct but beef pieces hidden
-41,Soto Betawi,,C,own,3,false,false,"coconut-milk beef soup; vs soto ayam, gulai"
-42,Soto Lamongan,,C,var,3,false,false,koya topping only cue vs soto ayam (merge candidate)
-43,Soto Madura,,C,own,3,false,false,offal/beef; BE confuses soto family
-44,Sop ayam,,C,own,3,false,false,"clear soup vs sayur sop, soto bening"
-45,Sop iga,,B,own,3,false,false,rib bones visible; vs sop buntut/konro
-46,Tongseng kambing,,C,own,3,false,false,vs gulai kambing/sop kambing (BE F1 0.57)
-47,Gulai ayam,,C,own,2,false,false,"vs opor, kari; yellow/orange coconut gravy"
-48,Sate kambing,,C,own,3,false,false,vs sate ayam/sapi; large dark cubes
-49,Sate taichan,,B,own,3,false,false,white unsauced skewers; vs sate ayam
-50,Pecel lele,,P,comp,2,false,false,plate = lele + lalapan + sambal + rice: box each
-51,Lele goreng,,B,own,2,false,false,whole fish; vs ikan goreng
-52,Ikan goreng,,C,own,2,false,false,species vary (nila/kembung/gurame/bandeng)
-53,Ikan bakar,,C,own,2,false,false,species + sambal glaze vary
-54,Ayam kecap,,C,own,3,false,false,vs ayam bakar/semur ayam
-55,Semur daging,,C,own,3,false,false,vs rendang/rawon; brown sweet-soy stew
-56,Telur balado,,B,own,3,false,false,egg under red sambal; vs telur ceplok balado
-57,Telur pindang,,B,own,3,false,false,brown marbled egg; vs telur rebus/kecap
-58,Perkedel kentang,,B,own,3,false,false,vs bakwan/tahu isi round fritters
-59,Tempe orek,,C,own,3,false,false,small pieces in sauce; vs tempe kering/tumis
-60,Tempe bacem,,C,own,3,false,false,dark glaze; vs tahu bacem
-61,Tahu bacem,,C,own,3,false,false,vs tempe bacem and tahu goreng
-62,Sayur asem,,C,own,3,false,false,clear soup with corn/chayote; vs sayur lodeh
-63,Sayur lodeh,,C,own,3,false,false,coconut vegetable soup; vs sayur asem
-64,Capcay,,B,own,3,false,false,mixed stir-fry; vs sayur campur
-65,Tumis kangkung,,B,own,2,false,false,leaf shape distinct
-66,Tumis buncis,,C,own,3,false,false,green stir-fries look alike
-67,Urap sayur,,C,own,3,false,false,"vs kuluban (BE F1 0.42), pecel, gado-gado"
-68,Karedok,,C,own,3,false,false,raw vs cooked cue is subtle; vs gado-gado
-69,Lalapan,,D,grp,2,false,false,raw cucumber/cabbage/basil/tomato: boxable separately
-70,Sambal terasi,,D,grp,2,false,false,sauce colour/amount only; see grp: sambal
-71,Sambal bawang,,D,grp,2,false,false,pale chilli-garlic; vs terasi; grp: sambal
-72,Kerupuk,,D,grp,2,false,false,6 types (udang/putih/kulit/emping/rengginang/kripik); 600 total
-73,Rempeyek kacang,,B,own,3,false,false,flat crisp; vs kerupuk
-74,Tahu isi,,B,own,3,false,false,vs bakwan/perkedel
-75,Tempe mendoan,,B,own,2,false,false,thin battered; vs tempe goreng
-76,Risoles,,C,own,3,false,false,vs pastel/lumpia/dadar gulung
-77,Pastel,,C,own,3,false,false,vs risoles
-78,Lumpia Semarang,,C,own,3,false,false,fried vs steamed; vs risoles
-79,Cireng,,C,grp,3,false,false,fried tapioca family: cireng/cimol/cilor/basreng
-80,Cimol,,C,grp,3,false,false,vs cireng/cilok
-81,Cilor,,C,grp,3,false,false,vs cimol
-82,Basreng,,C,grp,3,false,false,fried bakso strips/slices
-83,Telur gulung,,B,own,3,false,false,skewered; vs sosis
-84,Sosis bakar,,B,own,3,false,false,vs sate; also sausage in other dishes
-85,Nasi bakar,,B,own,3,false,false,wrapped parcel; contents hidden
-86,Mi instan goreng,,C,var,3,false,false,identical to mie goreng by eye (merge candidate)
-87,Bakmi Jawa,,C,own,3,false,false,vs mie goreng/mie rebus
-88,Kwetiau goreng,,C,own,3,false,false,flat noodle width is main cue
-89,Bihun goreng,,C,own,3,false,false,thin vermicelli vs mie
-90,Mie pedas,,C,own,3,false,false,red chilli oil; vs mie goreng
-91,Gudeg,,B,own,3,false,false,brown jackfruit; vs semur
-92,Rujak cingur,,C,own,3,false,false,petis sauce mixed salad; vs gado-gado
-93,Tahu tek,,C,own,3,false,false,vs ketoprak/gado-gado
-94,Lontong balap,,C,own,3,false,false,broth + lontong + lentho; vs lontong sayur
-95,Nasi ayam katsu,,P,comp,3,false,false,plate; katsu cutlet needs its own box class (200 inst.)
-96,Dimsum ayam,,B,own,3,false,false,steamer baskets; vs siomay
-97,Donat,,Ap,own,3,false,false,topping variety only
-98,Roti bakar,,B,own,3,false,false,"vs roti tawar, martabak"
-99,Klepon,,A,own,3,false,false,green coconut balls distinct
-100,Serabi / surabi,,B,own,3,false,false,sweet vs savoury versions
-B1,Beef burger,pilot,A,own,1,true,true,"bun/patty/lettuce stack; need homemade, fast-food and street-burger looks"
-B2,Burger variants,"chicken, cheese, double",Ap,var,2,false,false,same silhouette; variant picked by user
-B3,Kentang goreng,french fries,Ap,own,2,false,false,often beside burger/fried chicken; shoestring vs wedges
-B4,Nugget ayam,,Ap,own,2,false,false,vs fried chicken pieces and tahu crispy
-B5,Pizza slice,,Ap,own,3,false,false,box and slice looks
-B6,Spaghetti / pasta,,B,own,3,false,false,sauce colour; vs mie goreng from above
-B7,Ramen / ramyun,Korean,B,own,3,false,false,vs mi instan kuah and mie ayam
-B8,Sushi / sashimi,,B,own,3,false,false,roll vs nigiri
-B9,Sandwich / toast sandwich,,Ap,own,3,false,false,vs roti bakar
-B10,Hot dog,,Ap,own,3,false,false,vs sosis bakar
-B11,Kebab / burrito / wrap,,B,own,3,false,false,wrapped; contents hidden
-B12,Steak,,B,own,3,false,false,cut and sides vary
-B13,Western salad,,B,own,3,false,false,"vs gado-gado raw, lalapan"
-B14,Tteokbokki / kimbap,,B,own,3,false,false,red rice cake vs seblak
-B15,Roti tawar / bread slices,,Ap,own,2,false,false,"plain, toasted, spread"
-B16,Roti manis / bun / roti cokelat,,Ap,own,2,false,false,filling hidden
-B17,Croissant / pastry,,Ap,own,3,false,false,vs risoles when cut
-B18,Cake slice / bolu / brownies,,Ap,own,3,false,false,frosting colour only cue
-B19,Biskuit / cookies,,B,own,3,false,false,packaged vs homemade
-B20,Pancake / waffle,,Ap,own,3,false,false,"vs martabak manis, serabi"
-B21,Ice cream,,Ap,own,3,false,false,scoop vs cone vs cup
-B22,Popcorn / keripik kentang,,B,own,4,false,false,packaged: brand-heavy
-B23,Kacang goreng / kacang tanah,,B,own,4,false,false,bowl of nuts; vs rempeyek crumbs
-B24,Oatmeal / cereal / bubur instan,,B,own,3,false,false,"bowl, milk colour"
-B25,Lontong / ketupat,,C,own,2,false,false,"rice cake, usually wrapped or sliced; vs nasi, bubur"
-B26,Ubi / singkong rebus,,B,own,3,false,false,"vs kentang rebus, goreng versions"
-B27,Jagung rebus / bakar,,Ap,own,3,false,false,cob distinct
-B28,Kentang rebus,,Ap,own,3,false,false,vs ubi
-B29,Bubur kacang hijau / ketan hitam / sumsum,,B,own,3,false,false,sweet porridges: colour only cue
-B31,Bubur sumsum,,B,own,4,false,false,white with gula merah
-B32,Kolak,,B,own,3,false,false,banana/ubi in coconut syrup
-B33,Pempek,,B,own,2,false,false,"fish cake + cuko; many shapes (kapal selam, lenjer, adaan)"
-B34,Otak-otak,,B,own,3,false,false,banana-leaf grilled; vs pepes
-B35,Tekwan,,C,own,4,false,false,"clear fish-ball soup; vs bakso, sop"
-B36,Tahu campur / tahu telur,,C,own,4,false,false,"vs tahu tek, ketoprak"
-B37,Mie Aceh,,C,own,4,false,false,curry-fried noodles; vs mie goreng
-B38,Mie kocok / mie rebus,,C,own,3,false,false,"vs mie ayam, bakso"
-B39,Bebek goreng,,B,own,3,false,false,vs ayam goreng
-B40,Ayam rica-rica,,C,own,4,false,false,red sambal chicken; vs geprek
-B41,Ayam kremes,,C,var,3,false,false,crumb flakes; belongs with fried chicken
-B42,Sate Padang,,C,own,4,false,false,yellow sauce; vs sate ayam
-B43,Sate lilit,,C,own,4,false,false,lemongrass skewer; BE confused it with sate udang
-B44,Sate usus / ati ampela / sapi,,C,own,3,false,false,skewer type decides kcal; looks alike
-B45,Sop buntut,,B,own,3,false,false,vs sop iga
-B46,Sop kambing / gulai kambing,,C,own,4,false,false,BE weakest family; vs konro/coto
-B47,Empal gentong,,C,own,4,false,false,coconut beef soup; vs soto Betawi
-B48,Coto Makassar / konro,,C,own,4,false,false,vs soto family
-B49,Tengkleng,,C,own,4,false,false,goat bones in thin gulai
-B50,Iga penyet / iga bakar,,B,own,3,false,false,vs sop iga
-B51,Dendeng balado / empal goreng / gepuk,,C,own,3,false,false,thin fried beef; vs abon
-B52,Abon,,C,own,4,false,false,fluffy topping; tiny quantity
-B53,Udang goreng / balado,,B,own,3,false,false,shrimp whole
-B54,Cumi goreng / saus,,B,own,3,false,false,rings; vs bawang goreng
-B55,Ikan asin,,B,own,3,false,false,small and dark
-B56,Pepes ikan / pepes tahu,,C,own,4,false,false,wrapped in leaf; contents hidden
-B57,Kepiting / seafood saus,,B,own,4,false,false,shells
-B58,Ati ampela / ceker / jeroan goreng,,C,own,3,false,false,offal pieces look alike
-B59,Telur rebus,,A,own,2,false,false,whole/halved
-B60,Telur asin,,B,own,3,false,false,vs telur rebus when peeled
-B61,Bayam bening / sayur bayam,,C,own,3,false,false,clear green soup; vs sayur sop
-B62,Sayur sop,,C,own,3,false,false,vs sop ayam clear
-B63,Terong balado,,B,own,3,false,false,eggplant under sambal
-B64,Kentang balado,,B,own,3,false,false,vs perkedel/terong balado
-B65,Oncom goreng / tempe kering,,C,own,4,false,false,small crumbs
-B66,Tahu sumedang / tahu crispy,,B,own,3,false,false,vs tahu goreng
-B67,Singkong / ubi goreng,,B,own,3,false,false,vs kentang goreng
-B68,Tumis labu siam / sayur nangka / tauge,,C,own,4,false,false,pale stir-fries look alike
-B69,Acar / asinan,,D,grp,3,false,false,pickled cucumber/carrot
-B70,Sambal hijau / matah / dabu-dabu / botol,,D,grp,2,false,false,"joins Part A #70-71: one sambal group, 6 colours/types"
-B71,Bawang goreng / saus tomat / kecap,,D,grp,3,false,false,toppings and condiments; tiny
-B72,Selat Solo,,C,own,4,false,false,beef steak Javanese; vs steak
-B73,Kerak telor,,B,own,4,false,false,Betawi omelette crust
-B74,Rujak buah / asinan buah,,B,own,3,false,false,fruit with sauce; vs fruit
-B75,Lemper / arem-arem,,B,own,3,false,false,leaf-wrapped; vs nasi bakar
-B76,Onde-onde,,B,own,3,false,false,sesame ball
-B77,Nagasari / kue lapis / getuk,,B,own,3,false,false,steamed kue family: green/pink layers
-B78,Dadar gulung,,B,own,3,false,false,green crepe; vs risoles
-B79,Kue putu / putu ayu / kue cucur / apem,,B,own,4,false,false,small steamed/fried cakes
-B80,Cenil / wajik / jadah,,C,own,4,false,false,sticky sweets look alike
-B81,Bika ambon / lapis legit / bolu kukus,,B,own,4,false,false,sliced cakes
-B82,Kue cubit / pukis / kue lumpur,,B,own,4,false,false,vs martabak mini
-B83,Bakpia / wingko / kue ape,,B,own,4,false,false,regional sweets
-B84,Pisang molen / pisang bakar,,B,own,3,false,false,vs pisang goreng
-B85,Roti canai / roti john,,B,own,4,false,false,vs martabak
-B86,Pisang,banana,Ap,own,2,false,false,fruit: public data abundant
-B87,Jeruk / apel / pir,,Ap,own,2,false,false,"3 fruits, one family"
-B88,Semangka / melon,,Ap,own,3,false,false,slices
-B89,Pepaya / mangga / nanas,,Ap,own,3,false,false,cut pieces; ripe colours alike
-B90,Anggur / jambu / salak / rambutan,,Ap,own,3,false,false,small whole fruit
-B91,Alpukat / durian / manggis,,Ap,own,4,false,false,opened shapes
-B92,Gorengan campur,plate,P,comp,2,false,false,"bakwan, tahu, tempe, pisang on one plate: box every piece"
-B93,Nasi box / prasmanan / catering plate,,P,comp,2,false,false,ayam + telur + sayur + kerupuk in one box
-B94,Nasi pecel,plate,P,comp,3,false,false,rice + sayur + peanut sauce + rempeyek
-B95,Angkringan spread,"sate, gorengan, nasi kucing",P,comp,3,false,false,many small items
-B96,Minuman in cup/glass,"tea, coffee, milk, juice, boba, es",E,man,2,false,false,identity not visible; user picks. Collect 300 annotated glasses/cups so Stage 1 finds them
-B97,"Other drinks: kemasan/soda, wedang-bandrek-bajigur, es campur-teler-cendol-dawet",,E,man,3,false,false,branded or layered; manual pick or search; BE confuses bandrek vs bajigur
-B100,Air putih,,E,man,1,false,false,log only; no image class
-N1,Nasi gandul,,P,comp,3,false,false,Pati rice with beef gravy; vs soto/rawon plate
-N2,Nasi tutug oven,,P,comp,3,false,false,Sundanese oven rice with sides
-N3,Nasi lemak,,P,comp,3,false,false,"coconut rice with anchovy, egg, cucumber; Malay set"
-N4,Nasi ayam Hainan,,B,own,3,false,false,poached chicken on oily rice; vs ayam bakar/rebus
-N5,Nasi tim ayam,,B,own,4,false,false,steamed rice bowl with chicken; vs bubur
-N6,Nasi merah / nasi jagung,,B,own,4,false,false,brown or corn rice; vs nasi putih
-N7,Soto Bandung,,C,own,4,false,false,clear soto with radish and soybeans
-N8,Soto Medan,,C,own,4,false,false,coconut milk soto with potato patty
-N9,Soto Kudus,,C,own,4,false,false,"small bowl, buffalo or chicken"
-N10,Soto tangkar / soto babat,,C,own,4,false,false,BEEI's weak soto pair
-N11,Laksa / mie kuah seafood,,C,own,4,false,false,orange coconut noodle soup
-N12,Sup krim / sop jagung,,B,own,4,false,false,thick cream soup
-N13,Bakso bakar / pentol,,B,own,3,false,false,grilled meatball skewers with sauce
-N14,Bakso Malang,siomay + bakso + pangsit,C,own,3,false,false,mixed bakso bowl; vs bakso kuah
-N15,Ayam betutu,,C,own,4,false,false,Balinese spiced chicken
-N16,Ayam pop,,C,own,3,false,false,pale Padang chicken; vs ayam rebus
-N17,Ayam bumbu rujak / woku,,C,own,4,false,false,sweet-spicy chicken stews
-N18,Ayam taliwang,,C,own,4,false,false,Lombok grilled chicken in red sambal
-N19,Ayam suwir / ayam rebus,,B,own,3,false,false,shredded or poached chicken
-N20,Ayam panggang / ayam utuh,,C,own,3,false,false,whole roast chicken; vs ayam bakar pieces
-N21,Chicken teriyaki / rice bowl,,B,own,3,false,false,donburi-style bowl
-N22,Dada ayam rebus / panggang,diet,B,own,3,false,false,"plain breast, diet logging"
-N23,Chicken wings / Korean fried chicken,,B,own,3,false,false,glazed wings; vs ayam goreng
-N24,Rendang ayam,,C,own,4,false,false,vs rendang daging (#39) and opor
-N25,Sate udang / sate kerang,,C,own,4,false,false,seafood skewers; vs sate lilit
-N26,Gulai tunjang / kikil,,C,own,4,false,false,beef tendon curry
-N27,Bistik Jawa,,B,own,4,false,false,Javanese beef steak with gravy
-N28,Gurame asam manis,,B,own,3,false,false,whole fried fish in sweet-sour sauce
-N29,Ikan patin / ikan pindang,,C,own,4,false,false,fish in yellow or clear broth
-N30,Salmon panggang / steak ikan,,B,own,3,false,false,fillet; diet logging
-N31,Daun singkong / sayur rebus,,C,own,4,false,false,boiled greens look alike
-N32,Gulai nangka / sayur nangka,,C,own,4,false,false,jackfruit curry; vs gudeg
-N33,Tumis jamur,,C,own,4,false,false,mushroom stir-fry
-N34,Tumis pare / oseng pare,,C,own,4,false,false,bitter melon stir-fry
-N35,Oseng tempe kacang panjang,,C,own,4,false,false,vs tempe orek and green stir-fries
-N36,Brokoli / kembang kol rebus,,B,own,3,false,false,diet vegetables
-N37,Sayuran mentah,"tomat, timun, wortel",D,grp,3,false,false,raw vegetables as sides
-N38,Telur orak-arik,,B,own,3,false,false,scrambled egg; vs omelette
-N39,Telur bumbu Bali / semur telur,,B,own,4,false,false,eggs in sauce; vs telur balado
-N40,Tahu bulat,,B,own,3,false,false,"round fried tofu, street snack"
-N41,Combro / misro,,B,own,4,false,false,cassava fritter fillings
-N42,Lumpia basah,,C,own,3,false,false,fresh spring roll; vs lumpia goreng
-N43,Pangsit goreng / pangsit kuah,,B,own,3,false,false,wonton
-N44,Kroket,,B,own,3,false,false,potato croquette; vs perkedel
-N45,Sempol / bakso aci,,C,grp,3,false,false,joins cilok/cimol family
-N46,Tela-tela / kentang spiral,,B,own,4,false,false,cassava or potato snack
-N47,Cheese stick / cheese roll,,B,own,4,false,false,fried cheese pastry
-N48,Kue sus / egg tart,,B,own,4,false,false,choux or tart
-N49,Pie susu,,B,own,4,false,false,Bali milk pie
-N50,Bolu gulung / kue lapis cokelat,,B,own,4,false,false,rolled sponge
-N51,Churros / donat kentang,,B,own,4,false,false,fried dough
-N52,Takoyaki,,B,own,4,false,false,octopus balls with sauce
-N53,Gyoza,,B,own,4,false,false,pan-fried dumplings; vs dimsum
-N54,Bibimbap,,B,own,4,false,false,Korean rice bowl
-N55,Kimchi / banchan,,D,grp,4,false,false,red pickled side
-N56,Korean corn dog / odeng,,B,own,4,false,false,street snack skewers
-N57,Puding / agar-agar,,B,own,3,false,false,set desserts
-N58,Cheesecake / tiramisu,,Ap,own,4,false,false,cake slice family
-N59,Yogurt / granola bowl,,B,own,3,false,false,breakfast bowl
-N60,Smoothie bowl,,B,own,4,false,false,purple/pink bowl with toppings
-N61,Alpukat toast / roti gandum,,Ap,own,3,false,false,toast with topping
-N62,Stroberi,,Ap,own,3,false,false,red fruit
-N63,Kelapa muda,daging,Ap,own,4,false,false,young coconut flesh
-N64,Lengkeng / leci,,Ap,own,4,false,false,small round fruit
-N65,Jambu air / belimbing,,Ap,own,4,false,false,bell and star fruit
-N66,Sirsak / nangka,,Ap,own,4,false,false,large spiky or segmented fruit
-N67,Buah naga / kiwi,,Ap,own,4,false,false,cut pink or green fruit
-N68,Markisa / delima / kedondong,,Ap,own,4,false,false,small seasonal fruit
-N69,Tahu putih / tempe mentah,,B,own,3,false,false,raw blocks for cooking logs
-N70,Keju / telur mentah,,Ap,own,4,false,false,cheese slices; raw eggs
-bukan_makanan,Bukan makanan,Not food,,,,false,false,"reserved stage two class, no image folder"
+source_id,name_id,name_en,tier,plan,wave,stage2_class,pilot,notes,admitted,group_id
+1,Nasi putih,,B,own,1,true,true,white blob; also sits under every other dish; foreign rice differs. Public credit capped at 300,true,1
+2,Nasi goreng,,C,own,2,false,false,"huge variation (kampung/seafood/gila/merah); vs nasi kuning, mie goreng",false,2
+3,Nasi campur / rames,,P,comp,2,false,false,"a plate, not a class (D-26): annotate every side separately",false,3
+4,Nasi Padang,,P,comp,2,false,false,many small sides; rendang/gulai/daun singkong/sambal ijo each must be boxed,false,4
+5,Ayam goreng,= pilot fried chicken,C,own,1,true,true,two looks: crumb-crispy vs bumbu-kuning home style; need >=300 of each; vs geprek/penyet,true,fam-5
+6,Ayam geprek,,C,own,1,true,true,"vs penyet and crispy chicken: same chicken, differs by sambal topping; 855 still missing",true,fam-5
+7,Ayam bakar,,C,own,2,false,false,vs ayam kecap/bacem/panggang; glaze colour changes with light,false,fam-5
+8,Ayam penyet,,C,var,2,false,false,near-identical to geprek (merge candidate): keep as variant unless confusion <10%,false,fam-5
+9,Mie ayam,,C,own,2,false,false,"vs bakmi Jawa, mie pedas, bakso bowl; toppings change look",false,9
+10,Bakso kuah,,B,own,2,false,false,bakso urat/telur/halus vary; vs mie ayam bakso,false,10
+11,Mie goreng,,C,own,1,true,true,"vs bakmi goreng, mi instan goreng, kwetiau, bihun; colour from kecap",true,fam-11
+12,Mi instan kuah,,C,own,3,false,false,brand packs differ; looks like any mie kuah,false,12
+13,Soto ayam,,C,own,2,false,false,"vs soto Lamongan, sop ayam; broth colour only cue",false,fam-13
+14,Bubur ayam,,B,own,2,false,false,topping layers; vs bubur kacang hijau/ketan hitam (sweet),false,14
+15,Nasi uduk,,C,var,3,false,false,coconut rice nearly identical to nasi putih in photo; context sides decide,false,fam-15
+16,Sate ayam,,B,own,2,false,false,skewer count and sauce vary; vs taichan/kambing,false,16
+17,Tempe goreng,,B,own,2,false,false,"vs mendoan, bacem, orek",false,17
+18,Tahu goreng,,B,own,2,false,false,"vs tahu isi, tahu bacem, tahu sumedang",false,18
+19,Telur dadar,,B,own,2,false,false,folded vs flat; with/without vegetables,false,19
+20,Telur ceplok,,Ap,own,2,false,false,fried egg is distinct; sunny/over-hard both needed,false,20
+21,Gado-gado,,B,own,2,false,false,"vs pecel, ketoprak, karedok: same peanut sauce",false,21
+22,Pecel sayur,,C,own,3,false,false,vs gado-gado/urap/karedok; cooked greens under sauce,false,22
+23,Siomay Bandung,,B,own,2,false,false,plate of mixed pieces: potato/egg/tofu/cabbage must be boxed separately,false,23
+24,Batagor,,B,own,2,false,false,vs fried tahu/siomay goreng,false,24
+25,Seblak,,B,own,2,false,false,orange broth with cracker; varied toppings,false,25
+26,Cilok,,C,grp,3,false,false,small balls; vs cimol/cilor/bakso aci (grp: bola_aci),false,26
+27,Martabak manis,,B,own,2,false,false,cut slices of many toppings,false,27
+28,Martabak telur,,B,own,2,false,false,vs lumpia/pastel when cut,false,28
+29,Pisang goreng,,A,own,2,false,false,distinct; need crumb-coated and plain,false,29
+30,Bakwan sayur,,C,grp,3,false,false,fritter family (bala-bala/ote-ote/perkedel),false,30
+31,Nasi kuning,,B,own,2,false,false,"turmeric colour; vs nasi uduk, nasi goreng",false,31
+32,Nasi liwet Solo,,P,comp,3,false,false,plate set; rice itself looks like uduk,false,32
+33,Nasi timbel,,P,comp,3,false,false,banana-leaf wrap hides rice,false,33
+34,Nasi kucing,,P,comp,3,false,false,tiny wrapped packets; wrapper hides contents,false,34
+35,Ketoprak,,C,own,3,false,false,"vs gado-gado, kupat tahu, lontong sayur",false,fam-35
+36,Kupat tahu,,C,own,3,false,false,vs ketoprak,false,fam-35
+37,Lontong sayur,,C,own,3,false,false,vs opor/sayur lodeh with lontong,false,37
+38,Opor ayam,,C,own,2,false,false,"vs gulai ayam, soto santan, ayam kuning",false,38
+39,Rendang daging,= pilot rendang,C,own,1,true,true,"vs semur, gulai, kalio, empal; dark stew on rice",true,39
+40,Rawon,,B,own,2,false,false,black broth is distinct but beef pieces hidden,false,40
+41,Soto Betawi,,C,own,3,false,false,"coconut-milk beef soup; vs soto ayam, gulai",false,41
+42,Soto Lamongan,,C,var,3,false,false,koya topping only cue vs soto ayam (merge candidate),false,fam-13
+43,Soto Madura,,C,own,3,false,false,offal/beef; BE confuses soto family,false,43
+44,Sop ayam,,C,own,3,false,false,"clear soup vs sayur sop, soto bening",false,44
+45,Sop iga,,B,own,3,false,false,rib bones visible; vs sop buntut/konro,false,45
+46,Tongseng kambing,,C,own,3,false,false,vs gulai kambing/sop kambing (BE F1 0.57),false,46
+47,Gulai ayam,,C,own,2,false,false,"vs opor, kari; yellow/orange coconut gravy",false,47
+48,Sate kambing,,C,own,3,false,false,vs sate ayam/sapi; large dark cubes,false,48
+49,Sate taichan,,B,own,3,false,false,white unsauced skewers; vs sate ayam,false,49
+50,Pecel lele,,P,comp,2,false,false,plate = lele + lalapan + sambal + rice: box each,false,50
+51,Lele goreng,,B,own,2,false,false,whole fish; vs ikan goreng,false,51
+52,Ikan goreng,,C,own,2,false,false,species vary (nila/kembung/gurame/bandeng),false,fam-52
+53,Ikan bakar,,C,own,2,false,false,species + sambal glaze vary,false,fam-52
+54,Ayam kecap,,C,own,3,false,false,vs ayam bakar/semur ayam,false,fam-5
+55,Semur daging,,C,own,3,false,false,vs rendang/rawon; brown sweet-soy stew,false,55
+56,Telur balado,,B,own,3,false,false,egg under red sambal; vs telur ceplok balado,false,56
+57,Telur pindang,,B,own,3,false,false,brown marbled egg; vs telur rebus/kecap,false,57
+58,Perkedel kentang,,B,own,3,false,false,vs bakwan/tahu isi round fritters,false,58
+59,Tempe orek,,C,own,3,false,false,small pieces in sauce; vs tempe kering/tumis,false,59
+60,Tempe bacem,,C,own,3,false,false,dark glaze; vs tahu bacem,false,fam-60
+61,Tahu bacem,,C,own,3,false,false,vs tempe bacem and tahu goreng,false,fam-60
+62,Sayur asem,,C,own,3,false,false,clear soup with corn/chayote; vs sayur lodeh,false,62
+63,Sayur lodeh,,C,own,3,false,false,coconut vegetable soup; vs sayur asem,false,63
+64,Capcay,,B,own,3,false,false,mixed stir-fry; vs sayur campur,false,64
+65,Tumis kangkung,,B,own,2,false,false,leaf shape distinct,false,65
+66,Tumis buncis,,C,own,3,false,false,green stir-fries look alike,false,66
+67,Urap sayur,,C,own,3,false,false,"vs kuluban (BE F1 0.42), pecel, gado-gado",false,67
+68,Karedok,,C,own,3,false,false,raw vs cooked cue is subtle; vs gado-gado,false,68
+69,Lalapan,,D,grp,2,false,false,raw cucumber/cabbage/basil/tomato: boxable separately,false,69
+70,Sambal terasi,,D,grp,2,false,false,sauce colour/amount only; see grp: sambal,false,70
+71,Sambal bawang,,D,grp,2,false,false,pale chilli-garlic; vs terasi; grp: sambal,false,71
+72,Kerupuk,,D,grp,2,false,false,6 types (udang/putih/kulit/emping/rengginang/kripik); 600 total,false,72
+73,Rempeyek kacang,,B,own,3,false,false,flat crisp; vs kerupuk,false,73
+74,Tahu isi,,B,own,3,false,false,vs bakwan/perkedel,false,74
+75,Tempe mendoan,,B,own,2,false,false,thin battered; vs tempe goreng,false,75
+76,Risoles,,C,own,3,false,false,vs pastel/lumpia/dadar gulung,false,76
+77,Pastel,,C,own,3,false,false,vs risoles,false,77
+78,Lumpia Semarang,,C,own,3,false,false,fried vs steamed; vs risoles,false,78
+79,Cireng,,C,grp,3,false,false,fried tapioca family: cireng/cimol/cilor/basreng,false,79
+80,Cimol,,C,grp,3,false,false,vs cireng/cilok,false,80
+81,Cilor,,C,grp,3,false,false,vs cimol,false,81
+82,Basreng,,C,grp,3,false,false,fried bakso strips/slices,false,82
+83,Telur gulung,,B,own,3,false,false,skewered; vs sosis,false,83
+84,Sosis bakar,,B,own,3,false,false,vs sate; also sausage in other dishes,false,84
+85,Nasi bakar,,B,own,3,false,false,wrapped parcel; contents hidden,false,85
+86,Mi instan goreng,,C,var,3,false,false,identical to mie goreng by eye (merge candidate),false,86
+87,Bakmi Jawa,,C,own,3,false,false,vs mie goreng/mie rebus,false,fam-11
+88,Kwetiau goreng,,C,own,3,false,false,flat noodle width is main cue,false,88
+89,Bihun goreng,,C,own,3,false,false,thin vermicelli vs mie,false,89
+90,Mie pedas,,C,own,3,false,false,red chilli oil; vs mie goreng,false,90
+91,Gudeg,,B,own,3,false,false,brown jackfruit; vs semur,false,91
+92,Rujak cingur,,C,own,3,false,false,petis sauce mixed salad; vs gado-gado,false,92
+93,Tahu tek,,C,own,3,false,false,vs ketoprak/gado-gado,false,93
+94,Lontong balap,,C,own,3,false,false,broth + lontong + lentho; vs lontong sayur,false,94
+95,Nasi ayam katsu,,P,comp,3,false,false,plate; katsu cutlet needs its own box class (200 inst.),false,95
+96,Dimsum ayam,,B,own,3,false,false,steamer baskets; vs siomay,false,96
+97,Donat,,Ap,own,3,false,false,topping variety only,false,97
+98,Roti bakar,,B,own,3,false,false,"vs roti tawar, martabak",false,98
+99,Klepon,,A,own,3,false,false,green coconut balls distinct,false,99
+100,Serabi / surabi,,B,own,3,false,false,sweet vs savoury versions,false,100
+B1,Beef burger,pilot,A,own,1,true,true,"bun/patty/lettuce stack; need homemade, fast-food and street-burger looks",true,B1
+B2,Burger variants,"chicken, cheese, double",Ap,var,2,false,false,same silhouette; variant picked by user,false,B2
+B3,Kentang goreng,french fries,Ap,own,2,false,false,often beside burger/fried chicken; shoestring vs wedges,false,B3
+B4,Nugget ayam,,Ap,own,2,false,false,vs fried chicken pieces and tahu crispy,false,B4
+B5,Pizza slice,,Ap,own,3,false,false,box and slice looks,false,B5
+B6,Spaghetti / pasta,,B,own,3,false,false,sauce colour; vs mie goreng from above,false,B6
+B7,Ramen / ramyun,Korean,B,own,3,false,false,vs mi instan kuah and mie ayam,false,B7
+B8,Sushi / sashimi,,B,own,3,false,false,roll vs nigiri,false,B8
+B9,Sandwich / toast sandwich,,Ap,own,3,false,false,vs roti bakar,false,B9
+B10,Hot dog,,Ap,own,3,false,false,vs sosis bakar,false,B10
+B11,Kebab / burrito / wrap,,B,own,3,false,false,wrapped; contents hidden,false,B11
+B12,Steak,,B,own,3,false,false,cut and sides vary,false,B12
+B13,Western salad,,B,own,3,false,false,"vs gado-gado raw, lalapan",false,B13
+B14,Tteokbokki / kimbap,,B,own,3,false,false,red rice cake vs seblak,false,B14
+B15,Roti tawar / bread slices,,Ap,own,2,false,false,"plain, toasted, spread",false,B15
+B16,Roti manis / bun / roti cokelat,,Ap,own,2,false,false,filling hidden,false,B16
+B17,Croissant / pastry,,Ap,own,3,false,false,vs risoles when cut,false,B17
+B18,Cake slice / bolu / brownies,,Ap,own,3,false,false,frosting colour only cue,false,fam-B18
+B19,Biskuit / cookies,,B,own,3,false,false,packaged vs homemade,false,B19
+B20,Pancake / waffle,,Ap,own,3,false,false,"vs martabak manis, serabi",false,B20
+B21,Ice cream,,Ap,own,3,false,false,scoop vs cone vs cup,false,B21
+B22,Popcorn / keripik kentang,,B,own,4,false,false,packaged: brand-heavy,false,B22
+B23,Kacang goreng / kacang tanah,,B,own,4,false,false,bowl of nuts; vs rempeyek crumbs,false,B23
+B24,Oatmeal / cereal / bubur instan,,B,own,3,false,false,"bowl, milk colour",false,B24
+B25,Lontong / ketupat,,C,own,2,false,false,"rice cake, usually wrapped or sliced; vs nasi, bubur",false,B25
+B26,Ubi / singkong rebus,,B,own,3,false,false,"vs kentang rebus, goreng versions",false,B26
+B27,Jagung rebus / bakar,,Ap,own,3,false,false,cob distinct,false,B27
+B28,Kentang rebus,,Ap,own,3,false,false,vs ubi,false,B28
+B29,Bubur kacang hijau / ketan hitam / sumsum,,B,own,3,false,false,sweet porridges: colour only cue,false,B29
+B31,Bubur sumsum,,B,own,4,false,false,white with gula merah,false,B31
+B32,Kolak,,B,own,3,false,false,banana/ubi in coconut syrup,false,B32
+B33,Pempek,,B,own,2,false,false,"fish cake + cuko; many shapes (kapal selam, lenjer, adaan)",false,B33
+B34,Otak-otak,,B,own,3,false,false,banana-leaf grilled; vs pepes,false,B34
+B35,Tekwan,,C,own,4,false,false,"clear fish-ball soup; vs bakso, sop",false,B35
+B36,Tahu campur / tahu telur,,C,own,4,false,false,"vs tahu tek, ketoprak",false,B36
+B37,Mie Aceh,,C,own,4,false,false,curry-fried noodles; vs mie goreng,false,B37
+B38,Mie kocok / mie rebus,,C,own,3,false,false,"vs mie ayam, bakso",false,B38
+B39,Bebek goreng,,B,own,3,false,false,vs ayam goreng,false,B39
+B40,Ayam rica-rica,,C,own,4,false,false,red sambal chicken; vs geprek,false,B40
+B41,Ayam kremes,,C,var,3,false,false,crumb flakes; belongs with fried chicken,false,B41
+B42,Sate Padang,,C,own,4,false,false,yellow sauce; vs sate ayam,false,B42
+B43,Sate lilit,,C,own,4,false,false,lemongrass skewer; BE confused it with sate udang,false,B43
+B44,Sate usus / ati ampela / sapi,,C,own,3,false,false,skewer type decides kcal; looks alike,false,B44
+B45,Sop buntut,,B,own,3,false,false,vs sop iga,false,B45
+B46,Sop kambing / gulai kambing,,C,own,4,false,false,BE weakest family; vs konro/coto,false,B46
+B47,Empal gentong,,C,own,4,false,false,coconut beef soup; vs soto Betawi,false,B47
+B48,Coto Makassar / konro,,C,own,4,false,false,vs soto family,false,B48
+B49,Tengkleng,,C,own,4,false,false,goat bones in thin gulai,false,B49
+B50,Iga penyet / iga bakar,,B,own,3,false,false,vs sop iga,false,B50
+B51,Dendeng balado / empal goreng / gepuk,,C,own,3,false,false,thin fried beef; vs abon,false,B51
+B52,Abon,,C,own,4,false,false,fluffy topping; tiny quantity,false,B52
+B53,Udang goreng / balado,,B,own,3,false,false,shrimp whole,false,B53
+B54,Cumi goreng / saus,,B,own,3,false,false,rings; vs bawang goreng,false,B54
+B55,Ikan asin,,B,own,3,false,false,small and dark,false,B55
+B56,Pepes ikan / pepes tahu,,C,own,4,false,false,wrapped in leaf; contents hidden,false,B56
+B57,Kepiting / seafood saus,,B,own,4,false,false,shells,false,B57
+B58,Ati ampela / ceker / jeroan goreng,,C,own,3,false,false,offal pieces look alike,false,B58
+B59,Telur rebus,,A,own,2,false,false,whole/halved,false,B59
+B60,Telur asin,,B,own,3,false,false,vs telur rebus when peeled,false,B60
+B61,Bayam bening / sayur bayam,,C,own,3,false,false,clear green soup; vs sayur sop,false,B61
+B62,Sayur sop,,C,own,3,false,false,vs sop ayam clear,false,B62
+B63,Terong balado,,B,own,3,false,false,eggplant under sambal,false,B63
+B64,Kentang balado,,B,own,3,false,false,vs perkedel/terong balado,false,B64
+B65,Oncom goreng / tempe kering,,C,own,4,false,false,small crumbs,false,B65
+B66,Tahu sumedang / tahu crispy,,B,own,3,false,false,vs tahu goreng,false,B66
+B67,Singkong / ubi goreng,,B,own,3,false,false,vs kentang goreng,false,B67
+B68,Tumis labu siam / sayur nangka / tauge,,C,own,4,false,false,pale stir-fries look alike,false,B68
+B69,Acar / asinan,,D,grp,3,false,false,pickled cucumber/carrot,false,B69
+B70,Sambal hijau / matah / dabu-dabu / botol,,D,grp,2,false,false,"joins Part A #70-71: one sambal group, 6 colours/types",false,B70
+B71,Bawang goreng / saus tomat / kecap,,D,grp,3,false,false,toppings and condiments; tiny,false,B71
+B72,Selat Solo,,C,own,4,false,false,beef steak Javanese; vs steak,false,B72
+B73,Kerak telor,,B,own,4,false,false,Betawi omelette crust,false,B73
+B74,Rujak buah / asinan buah,,B,own,3,false,false,fruit with sauce; vs fruit,false,B74
+B75,Lemper / arem-arem,,B,own,3,false,false,leaf-wrapped; vs nasi bakar,false,B75
+B76,Onde-onde,,B,own,3,false,false,sesame ball,false,B76
+B77,Nagasari / kue lapis / getuk,,B,own,3,false,false,steamed kue family: green/pink layers,false,B77
+B78,Dadar gulung,,B,own,3,false,false,green crepe; vs risoles,false,B78
+B79,Kue putu / putu ayu / kue cucur / apem,,B,own,4,false,false,small steamed/fried cakes,false,B79
+B80,Cenil / wajik / jadah,,C,own,4,false,false,sticky sweets look alike,false,B80
+B81,Bika ambon / lapis legit / bolu kukus,,B,own,4,false,false,sliced cakes,false,B81
+B82,Kue cubit / pukis / kue lumpur,,B,own,4,false,false,vs martabak mini,false,B82
+B83,Bakpia / wingko / kue ape,,B,own,4,false,false,regional sweets,false,B83
+B84,Pisang molen / pisang bakar,,B,own,3,false,false,vs pisang goreng,false,B84
+B85,Roti canai / roti john,,B,own,4,false,false,vs martabak,false,B85
+B86,Pisang,banana,Ap,own,2,false,false,fruit: public data abundant,false,B86
+B87,Jeruk / apel / pir,,Ap,own,2,false,false,"3 fruits, one family",false,B87
+B88,Semangka / melon,,Ap,own,3,false,false,slices,false,B88
+B89,Pepaya / mangga / nanas,,Ap,own,3,false,false,cut pieces; ripe colours alike,false,B89
+B90,Anggur / jambu / salak / rambutan,,Ap,own,3,false,false,small whole fruit,false,B90
+B91,Alpukat / durian / manggis,,Ap,own,4,false,false,opened shapes,false,B91
+B92,Gorengan campur,plate,P,comp,2,false,false,"bakwan, tahu, tempe, pisang on one plate: box every piece",false,B92
+B93,Nasi box / prasmanan / catering plate,,P,comp,2,false,false,ayam + telur + sayur + kerupuk in one box,false,B93
+B94,Nasi pecel,plate,P,comp,3,false,false,rice + sayur + peanut sauce + rempeyek,false,B94
+B95,Angkringan spread,"sate, gorengan, nasi kucing",P,comp,3,false,false,many small items,false,B95
+B96,Minuman in cup/glass,"tea, coffee, milk, juice, boba, es",E,man,2,false,false,identity not visible; user picks. Collect 300 annotated glasses/cups so Stage 1 finds them,false,B96
+B97,"Other drinks: kemasan/soda, wedang-bandrek-bajigur, es campur-teler-cendol-dawet",,E,man,3,false,false,branded or layered; manual pick or search; BE confuses bandrek vs bajigur,false,B97
+B100,Air putih,,E,man,1,false,false,log only; no image class,false,B100
+N1,Nasi gandul,,P,comp,3,false,false,Pati rice with beef gravy; vs soto/rawon plate,false,N1
+N2,Nasi tutug oven,,P,comp,3,false,false,Sundanese oven rice with sides,false,N2
+N3,Nasi lemak,,P,comp,3,false,false,"coconut rice with anchovy, egg, cucumber; Malay set",false,fam-15
+N4,Nasi ayam Hainan,,B,own,3,false,false,poached chicken on oily rice; vs ayam bakar/rebus,false,N4
+N5,Nasi tim ayam,,B,own,4,false,false,steamed rice bowl with chicken; vs bubur,false,N5
+N6,Nasi merah / nasi jagung,,B,own,4,false,false,brown or corn rice; vs nasi putih,false,N6
+N7,Soto Bandung,,C,own,4,false,false,clear soto with radish and soybeans,false,N7
+N8,Soto Medan,,C,own,4,false,false,coconut milk soto with potato patty,false,N8
+N9,Soto Kudus,,C,own,4,false,false,"small bowl, buffalo or chicken",false,N9
+N10,Soto tangkar / soto babat,,C,own,4,false,false,BEEI's weak soto pair,false,N10
+N11,Laksa / mie kuah seafood,,C,own,4,false,false,orange coconut noodle soup,false,N11
+N12,Sup krim / sop jagung,,B,own,4,false,false,thick cream soup,false,N12
+N13,Bakso bakar / pentol,,B,own,3,false,false,grilled meatball skewers with sauce,false,N13
+N14,Bakso Malang,siomay + bakso + pangsit,C,own,3,false,false,mixed bakso bowl; vs bakso kuah,false,N14
+N15,Ayam betutu,,C,own,4,false,false,Balinese spiced chicken,false,N15
+N16,Ayam pop,,C,own,3,false,false,pale Padang chicken; vs ayam rebus,false,N16
+N17,Ayam bumbu rujak / woku,,C,own,4,false,false,sweet-spicy chicken stews,false,N17
+N18,Ayam taliwang,,C,own,4,false,false,Lombok grilled chicken in red sambal,false,N18
+N19,Ayam suwir / ayam rebus,,B,own,3,false,false,shredded or poached chicken,false,N19
+N20,Ayam panggang / ayam utuh,,C,own,3,false,false,whole roast chicken; vs ayam bakar pieces,false,N20
+N21,Chicken teriyaki / rice bowl,,B,own,3,false,false,donburi-style bowl,false,N21
+N22,Dada ayam rebus / panggang,diet,B,own,3,false,false,"plain breast, diet logging",false,N22
+N23,Chicken wings / Korean fried chicken,,B,own,3,false,false,glazed wings; vs ayam goreng,false,fam-5
+N24,Rendang ayam,,C,own,4,false,false,vs rendang daging (#39) and opor,false,N24
+N25,Sate udang / sate kerang,,C,own,4,false,false,seafood skewers; vs sate lilit,false,N25
+N26,Gulai tunjang / kikil,,C,own,4,false,false,beef tendon curry,false,N26
+N27,Bistik Jawa,,B,own,4,false,false,Javanese beef steak with gravy,false,N27
+N28,Gurame asam manis,,B,own,3,false,false,whole fried fish in sweet-sour sauce,false,N28
+N29,Ikan patin / ikan pindang,,C,own,4,false,false,fish in yellow or clear broth,false,N29
+N30,Salmon panggang / steak ikan,,B,own,3,false,false,fillet; diet logging,false,N30
+N31,Daun singkong / sayur rebus,,C,own,4,false,false,boiled greens look alike,false,N31
+N32,Gulai nangka / sayur nangka,,C,own,4,false,false,jackfruit curry; vs gudeg,false,N32
+N33,Tumis jamur,,C,own,4,false,false,mushroom stir-fry,false,N33
+N34,Tumis pare / oseng pare,,C,own,4,false,false,bitter melon stir-fry,false,N34
+N35,Oseng tempe kacang panjang,,C,own,4,false,false,vs tempe orek and green stir-fries,false,N35
+N36,Brokoli / kembang kol rebus,,B,own,3,false,false,diet vegetables,false,N36
+N37,Sayuran mentah,"tomat, timun, wortel",D,grp,3,false,false,raw vegetables as sides,false,N37
+N38,Telur orak-arik,,B,own,3,false,false,scrambled egg; vs omelette,false,N38
+N39,Telur bumbu Bali / semur telur,,B,own,4,false,false,eggs in sauce; vs telur balado,false,N39
+N40,Tahu bulat,,B,own,3,false,false,"round fried tofu, street snack",false,N40
+N41,Combro / misro,,B,own,4,false,false,cassava fritter fillings,false,N41
+N42,Lumpia basah,,C,own,3,false,false,fresh spring roll; vs lumpia goreng,false,N42
+N43,Pangsit goreng / pangsit kuah,,B,own,3,false,false,wonton,false,N43
+N44,Kroket,,B,own,3,false,false,potato croquette; vs perkedel,false,N44
+N45,Sempol / bakso aci,,C,grp,3,false,false,joins cilok/cimol family,false,N45
+N46,Tela-tela / kentang spiral,,B,own,4,false,false,cassava or potato snack,false,N46
+N47,Cheese stick / cheese roll,,B,own,4,false,false,fried cheese pastry,false,N47
+N48,Kue sus / egg tart,,B,own,4,false,false,choux or tart,false,N48
+N49,Pie susu,,B,own,4,false,false,Bali milk pie,false,N49
+N50,Bolu gulung / kue lapis cokelat,,B,own,4,false,false,rolled sponge,false,N50
+N51,Churros / donat kentang,,B,own,4,false,false,fried dough,false,N51
+N52,Takoyaki,,B,own,4,false,false,octopus balls with sauce,false,N52
+N53,Gyoza,,B,own,4,false,false,pan-fried dumplings; vs dimsum,false,N53
+N54,Bibimbap,,B,own,4,false,false,Korean rice bowl,false,N54
+N55,Kimchi / banchan,,D,grp,4,false,false,red pickled side,false,N55
+N56,Korean corn dog / odeng,,B,own,4,false,false,street snack skewers,false,N56
+N57,Puding / agar-agar,,B,own,3,false,false,set desserts,false,N57
+N58,Cheesecake / tiramisu,,Ap,own,4,false,false,cake slice family,false,fam-B18
+N59,Yogurt / granola bowl,,B,own,3,false,false,breakfast bowl,false,N59
+N60,Smoothie bowl,,B,own,4,false,false,purple/pink bowl with toppings,false,N60
+N61,Alpukat toast / roti gandum,,Ap,own,3,false,false,toast with topping,false,N61
+N62,Stroberi,,Ap,own,3,false,false,red fruit,false,N62
+N63,Kelapa muda,daging,Ap,own,4,false,false,young coconut flesh,false,N63
+N64,Lengkeng / leci,,Ap,own,4,false,false,small round fruit,false,N64
+N65,Jambu air / belimbing,,Ap,own,4,false,false,bell and star fruit,false,N65
+N66,Sirsak / nangka,,Ap,own,4,false,false,large spiky or segmented fruit,false,N66
+N67,Buah naga / kiwi,,Ap,own,4,false,false,cut pink or green fruit,false,N67
+N68,Markisa / delima / kedondong,,Ap,own,4,false,false,small seasonal fruit,false,N68
+N69,Tahu putih / tempe mentah,,B,own,3,false,false,raw blocks for cooking logs,false,N69
+N70,Keju / telur mentah,,Ap,own,4,false,false,cheese slices; raw eggs,false,N70
+N100,Bagel / muffin / cupcake,,Ap,own,4,false,false,bakery items,false,N100
+N101,Spring roll / lumpia goreng,,B,own,3,false,false,fried rolls; vs lumpia semarang,false,N101
+N102,Samosa / kue pastel,,B,own,4,false,false,fried triangle pastry,false,N102
+N103,Chicken curry / kari ayam,,C,own,3,false,false,curry; vs opor and gulai ayam,false,N103
+N106,Ayam geprek keju / ayam geprek mozzarella,,C,var,2,false,false,geprek variant with melted cheese; vs ayam geprek,false,N106
+N107,Nasi ayam bakar / nasi ayam goreng set,,P,comp,2,false,false,rice sets seen at warung and delivery,false,N107
+N108,Paket hemat ayam + nasi + es teh,,P,comp,2,false,false,fast-food combo trays,false,N108
+N109,Burger ayam crispy / burger keju,,Ap,var,3,false,false,fast-food burgers; var of B1,false,N109
+N110,Kebab Turki / kebab kulit,,B,own,3,false,false,street kebab wrap,false,N110
+N111,Sate ayam madura,bumbu kacang,B,var,3,false,false,var of sate ayam,false,N111
+N112,Mie ayam bakso pangsit,,C,var,2,false,false,var of mie ayam with bakso and pangsit,false,N112
+N113,Bakso urat / bakso beranak / bakso telur,,B,var,3,false,false,bakso variants,false,N113
+N114,Soto ayam kampung / soto bening,,C,var,3,false,false,var of soto ayam,false,N114
+N115,Gado-gado lontong / lotek,,C,var,3,false,false,var of gado-gado,false,N115
+N116,Rendang padang daging kering,,C,var,2,false,false,var of rendang (dry kalio vs rendang),false,N116
+N117,Nasi goreng ayam / nasi goreng sosis / nasi goreng kampung,,C,var,2,false,false,var of nasi goreng,false,N117
+N118,Mie goreng seafood / mie goreng jawa / mie goreng telur,,C,var,2,false,false,var of mie goreng,false,N118
+N119,Nasi putih hangat dengan sayur,,B,var,2,false,false,var of nasi putih,false,N119
+N120,Ayam goreng krispi,fast food,C,var,2,false,false,var of ayam goreng: crispy fast-food drumstick,false,N120
+N121,Ayam goreng kremes / ayam goreng lengkuas,,C,var,2,false,false,var of ayam goreng,false,N121
+N122,Rawon + telur asin + tauge,,B,var,3,false,false,rawon with sides,false,N122
+N123,Telur ceplok kecap / telur mata sapi,,B,var,3,false,false,var of telur ceplok,false,N123
+N124,Tempe goreng tepung / tempe mendoan crispy,,B,var,3,false,false,var of tempe,false,N124
+N125,Tahu goreng crispy / tahu walik,,B,var,3,false,false,var of tahu goreng,false,N125
+N126,Sambal ijo / sambal terasi dalam cobek,,D,grp,2,false,false,sauce in stone mortar,false,N126
+N127,Kerupuk putih / kerupuk udang di piring,,D,grp,2,false,false,cracker types on plate,false,N127
+N128,Lalapan timun kol kemangi,,D,grp,2,false,false,raw vegetable garnish on plate,false,N128
+N129,Jeruk peras / jus buah gelas,isi terlihat,E,man,3,false,false,cup contents visible but identity is a user pick,false,N129
+N71,Nasi jamblang,,P,comp,3,false,false,Cirebon banana-leaf rice with many small sides,false,N71
+N79,Tahu gejrot,,B,own,3,false,false,Cirebon tofu in sweet-sour chilli sauce,false,N79
+N83,Udang saus tiram / saus padang,,B,own,3,false,false,prawns in sauce; vs udang goreng,false,N83
+N87,Keripik tempe / keripik singkong,,B,own,3,false,false,fried chips; vs kerupuk,false,N87
+N89,Pisang coklat keju / singkong keju,,B,own,3,false,false,fried street snacks with cheese,false,N89
+N91,Bakpao / bakpau,,B,own,3,false,false,steamed filled bun; very common,false,N91
+N93,Mac and cheese,,B,own,4,false,false,baked or stovetop pasta,false,N93
+N94,Lasagna / macaroni schotel,,B,own,4,false,false,baked pasta slice,false,N94
+N95,Garlic bread / roti bawang,,Ap,own,4,false,false,bread side,false,N95
+N96,Tacos / burrito bowl,,B,own,4,false,false,mexican street food,false,N96
+N97,Fish and chips,,B,own,4,false,false,fried fish with fries,false,N97
+N98,Onion rings / bawang goreng tepung,,Ap,own,4,false,false,battered onion,false,N98
+N99,Caesar salad / salad ayam,,B,own,3,false,false,salad with chicken,false,N99
+bukan_makanan,Bukan makanan,Not food,,,,false,false,"reserved stage two class, no image folder",false,bukan_makanan
