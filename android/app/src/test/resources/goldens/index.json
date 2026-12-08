@@ -1,0 +1,34 @@
+{
+  "cases": [
+    {
+      "case": "image_01",
+      "kind": "multi",
+      "items": 12
+    },
+    {
+      "case": "image_02",
+      "kind": "multi",
+      "items": 9
+    },
+    {
+      "case": "image_03",
+      "kind": "multi",
+      "items": 9
+    },
+    {
+      "case": "image_04",
+      "kind": "single",
+      "items": 4
+    },
+    {
+      "case": "image_05",
+      "kind": "single",
+      "items": 2
+    },
+    {
+      "case": "image_06",
+      "kind": "nonfood",
+      "items": 0
+    }
+  ]
+}

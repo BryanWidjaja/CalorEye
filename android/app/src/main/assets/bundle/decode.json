@@ -1,0 +1,23 @@
+{
+  "stage_one": {
+    "input_size": 640,
+    "letterbox_fill": 114,
+    "class_count": 1,
+    "score_threshold": 0.05,
+    "nms_iou_threshold": 0.7,
+    "max_detections": 300,
+    "mask_iou_threshold": 0.8,
+    "containment_threshold": 0.9,
+    "box_iou_guard": 0.5,
+    "tau_item_low": 0.05,
+    "tau_item": 0.5,
+    "max_items": 12
+  },
+  "stage_two": {
+    "input_size": 224,
+    "crop_margin_fraction": 0.2,
+    "padding_fill": 128,
+    "mean": 0.5,
+    "std": 0.5
+  }
+}

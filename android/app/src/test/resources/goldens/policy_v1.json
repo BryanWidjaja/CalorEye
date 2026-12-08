@@ -1,0 +1,1258 @@
+{
+  "schema_version": 2,
+  "chip_limit": 3,
+  "label_space": {
+    "schema_version": 1,
+    "mode": "wide",
+    "classes": [
+      {
+        "s2_index": 0,
+        "class_id": "ayam_geprek",
+        "name_id": "Ayam Geprek",
+        "admitted": true,
+        "group_id": "ayam",
+        "web_only": false
+      },
+      {
+        "s2_index": 1,
+        "class_id": "ayam_goreng",
+        "name_id": "Ayam Goreng",
+        "admitted": true,
+        "group_id": "ayam",
+        "web_only": false
+      },
+      {
+        "s2_index": 2,
+        "class_id": "ayam_bakar",
+        "name_id": "Ayam Bakar",
+        "admitted": false,
+        "group_id": "ayam",
+        "web_only": false
+      },
+      {
+        "s2_index": 3,
+        "class_id": "nasi_goreng",
+        "name_id": "Nasi Goreng",
+        "admitted": true,
+        "group_id": "nasi",
+        "web_only": false
+      },
+      {
+        "s2_index": 4,
+        "class_id": "nasi_uduk",
+        "name_id": "Nasi Uduk",
+        "admitted": true,
+        "group_id": "nasi",
+        "web_only": false
+      },
+      {
+        "s2_index": 5,
+        "class_id": "nasi_kuning",
+        "name_id": "Nasi Kuning",
+        "admitted": true,
+        "group_id": "nasi",
+        "web_only": false
+      },
+      {
+        "s2_index": 6,
+        "class_id": "nasi_padang",
+        "name_id": "Nasi Padang",
+        "admitted": true,
+        "group_id": "nasi",
+        "web_only": false
+      },
+      {
+        "s2_index": 7,
+        "class_id": "rendang",
+        "name_id": "Rendang",
+        "admitted": true,
+        "group_id": "",
+        "web_only": false
+      },
+      {
+        "s2_index": 8,
+        "class_id": "bukan_makanan",
+        "name_id": "Bukan Makanan",
+        "admitted": false,
+        "group_id": "",
+        "web_only": false
+      }
+    ],
+    "not_food_index": 8,
+    "heldout_class_ids": [],
+    "class_map_sha256": "policy-golden-label-space-v1"
+  },
+  "policies": {
+    "default": {
+      "schema_version": 2,
+      "temperature": 1.0,
+      "tau_item_low": 0.2,
+      "tau_item": 0.4,
+      "tau_nf": 0.7,
+      "tau_dish": 0.8,
+      "tau_group": 0.9,
+      "tau_ood": null,
+      "max_items": 12,
+      "fitted_on": {},
+      "bounds": {},
+      "prior": {}
+    },
+    "no_dish": {
+      "schema_version": 2,
+      "temperature": 1.0,
+      "tau_item_low": 0.2,
+      "tau_item": 0.4,
+      "tau_nf": 0.7,
+      "tau_dish": null,
+      "tau_group": 0.9,
+      "tau_ood": null,
+      "max_items": 12,
+      "fitted_on": {},
+      "bounds": {},
+      "prior": {}
+    },
+    "hide_off": {
+      "schema_version": 2,
+      "temperature": 1.0,
+      "tau_item_low": 0.2,
+      "tau_item": 0.4,
+      "tau_nf": 1.01,
+      "tau_dish": 0.8,
+      "tau_group": 0.9,
+      "tau_ood": null,
+      "max_items": 12,
+      "fitted_on": {},
+      "bounds": {},
+      "prior": {}
+    },
+    "permissive": {
+      "schema_version": 2,
+      "temperature": 1.0,
+      "tau_item_low": 0.2,
+      "tau_item": 0.4,
+      "tau_nf": 0.7,
+      "tau_dish": 0.5,
+      "tau_group": 0.6,
+      "tau_ood": null,
+      "max_items": 12,
+      "fitted_on": {},
+      "bounds": {},
+      "prior": {}
+    },
+    "confirm_off": {
+      "schema_version": 2,
+      "temperature": 1.0,
+      "tau_item_low": 0.2,
+      "tau_item": 0.4,
+      "tau_nf": 0.7,
+      "tau_dish": 0.8,
+      "tau_group": 1.01,
+      "tau_ood": null,
+      "max_items": 12,
+      "fitted_on": {},
+      "bounds": {},
+      "prior": {}
+    }
+  },
+  "cases": [
+    {
+      "name": "prefill_high_confidence",
+      "policy": "default",
+      "s1": 0.9,
+      "probabilities": [
+        0.9,
+        0.05,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.05
+      ],
+      "expected": {
+        "state": "prefill",
+        "class_id": "ayam_geprek",
+        "chips": [
+          "ayam_geprek"
+        ],
+        "confidence": 0.9
+      }
+    },
+    {
+      "name": "prefill_boundary_equal_tau_dish",
+      "policy": "default",
+      "s1": 0.9,
+      "probabilities": [
+        0.8,
+        0.15,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.05
+      ],
+      "expected": {
+        "state": "prefill",
+        "class_id": "ayam_geprek",
+        "chips": [
+          "ayam_geprek"
+        ],
+        "confidence": 0.8
+      }
+    },
+    {
+      "name": "prefill_singleton_family_rendang",
+      "policy": "default",
+      "s1": 0.9,
+      "probabilities": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.95,
+        0.05
+      ],
+      "expected": {
+        "state": "prefill",
+        "class_id": "rendang",
+        "chips": [
+          "rendang"
+        ],
+        "confidence": 0.95
+      }
+    },
+    {
+      "name": "prefill_member_of_four_member_family",
+      "policy": "default",
+      "s1": 0.9,
+      "probabilities": [
+        0.0,
+        0.0,
+        0.0,
+        0.1,
+        0.85,
+        0.0,
+        0.0,
+        0.0,
+        0.05
+      ],
+      "expected": {
+        "state": "prefill",
+        "class_id": "nasi_uduk",
+        "chips": [
+          "nasi_uduk"
+        ],
+        "confidence": 0.85
+      }
+    },
+    {
+      "name": "prefill_ignores_low_s1",
+      "policy": "default",
+      "s1": 0.05,
+      "probabilities": [
+        0.9,
+        0.1,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "state": "prefill",
+        "class_id": "ayam_geprek",
+        "chips": [
+          "ayam_geprek"
+        ],
+        "confidence": 0.9
+      }
+    },
+    {
+      "name": "prefill_one_hot",
+      "policy": "default",
+      "s1": 0.9,
+      "probabilities": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "state": "prefill",
+        "class_id": "ayam_geprek",
+        "chips": [
+          "ayam_geprek"
+        ],
+        "confidence": 1.0
+      }
+    },
+    {
+      "name": "prefill_beats_not_food_second",
+      "policy": "default",
+      "s1": 0.1,
+      "probabilities": [
+        0.85,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.15
+      ],
+      "expected": {
+        "state": "prefill",
+        "class_id": "ayam_geprek",
+        "chips": [
+          "ayam_geprek"
+        ],
+        "confidence": 0.85
+      }
+    },
+    {
+      "name": "prefill_with_non_admitted_sibling",
+      "policy": "default",
+      "s1": 0.9,
+      "probabilities": [
+        0.85,
+        0.0,
+        0.15,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "state": "prefill",
+        "class_id": "ayam_geprek",
+        "chips": [
+          "ayam_geprek"
+        ],
+        "confidence": 0.85
+      }
+    },
+    {
+      "name": "confirm_just_below_tau_dish",
+      "policy": "default",
+      "s1": 0.9,
+      "probabilities": [
+        0.79,
+        0.2,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.01
+      ],
+      "expected": {
+        "state": "confirm",
+        "class_id": "ayam_geprek",
+        "chips": [
+          "ayam_geprek",
+          "ayam_goreng"
+        ],
+        "confidence": 0.99
+      }
+    },
+    {
+      "name": "note10_s2_geprek_goreng_confirm",
+      "policy": "default",
+      "s1": 0.9,
+      "probabilities": [
+        0.55,
+        0.4,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.05
+      ],
+      "expected": {
+        "state": "confirm",
+        "class_id": "ayam_geprek",
+        "chips": [
+          "ayam_geprek",
+          "ayam_goreng"
+        ],
+        "confidence": 0.95
+      }
+    },
+    {
+      "name": "confirm_group_boundary_equal_tau_group",
+      "policy": "default",
+      "s1": 0.9,
+      "probabilities": [
+        0.5,
+        0.4,
+        0.1,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "state": "confirm",
+        "class_id": "ayam_geprek",
+        "chips": [
+          "ayam_geprek",
+          "ayam_goreng"
+        ],
+        "confidence": 0.9
+      }
+    },
+    {
+      "name": "confirm_excludes_non_admitted_member",
+      "policy": "default",
+      "s1": 0.9,
+      "probabilities": [
+        0.6,
+        0.35,
+        0.05,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "state": "confirm",
+        "class_id": "ayam_geprek",
+        "chips": [
+          "ayam_geprek",
+          "ayam_goreng"
+        ],
+        "confidence": 0.95
+      }
+    },
+    {
+      "name": "confirm_chips_ordered_by_probability",
+      "policy": "default",
+      "s1": 0.9,
+      "probabilities": [
+        0.35,
+        0.6,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.05
+      ],
+      "expected": {
+        "state": "confirm",
+        "class_id": "ayam_goreng",
+        "chips": [
+          "ayam_goreng",
+          "ayam_geprek"
+        ],
+        "confidence": 0.95
+      }
+    },
+    {
+      "name": "confirm_zero_probability_member_pads_chips",
+      "policy": "default",
+      "s1": 0.9,
+      "probabilities": [
+        0.0,
+        0.0,
+        0.0,
+        0.45,
+        0.5,
+        0.0,
+        0.0,
+        0.0,
+        0.05
+      ],
+      "expected": {
+        "state": "confirm",
+        "class_id": "nasi_uduk",
+        "chips": [
+          "nasi_uduk",
+          "nasi_goreng",
+          "nasi_kuning"
+        ],
+        "confidence": 0.95
+      }
+    },
+    {
+      "name": "confirm_chip_limit_three",
+      "policy": "default",
+      "s1": 0.9,
+      "probabilities": [
+        0.0,
+        0.0,
+        0.0,
+        0.35,
+        0.3,
+        0.2,
+        0.1,
+        0.0,
+        0.05
+      ],
+      "expected": {
+        "state": "confirm",
+        "class_id": "nasi_goreng",
+        "chips": [
+          "nasi_goreng",
+          "nasi_uduk",
+          "nasi_kuning"
+        ],
+        "confidence": 0.95
+      }
+    },
+    {
+      "name": "confirm_chip_ties_keep_index_order",
+      "policy": "default",
+      "s1": 0.9,
+      "probabilities": [
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.25,
+        0.25,
+        0.2,
+        0.0,
+        0.05
+      ],
+      "expected": {
+        "state": "confirm",
+        "class_id": "nasi_goreng",
+        "chips": [
+          "nasi_goreng",
+          "nasi_uduk",
+          "nasi_kuning"
+        ],
+        "confidence": 0.95
+      }
+    },
+    {
+      "name": "confirm_tie_between_two_admitted",
+      "policy": "default",
+      "s1": 0.9,
+      "probabilities": [
+        0.45,
+        0.45,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.1
+      ],
+      "expected": {
+        "state": "confirm",
+        "class_id": "ayam_geprek",
+        "chips": [
+          "ayam_geprek",
+          "ayam_goreng"
+        ],
+        "confidence": 0.9
+      }
+    },
+    {
+      "name": "note10_s1_ayam_bakar_search",
+      "policy": "default",
+      "s1": 0.9,
+      "probabilities": [
+        0.1,
+        0.1,
+        0.8,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "state": "search",
+        "class_id": "ayam_bakar",
+        "chips": [],
+        "confidence": 0.8
+      }
+    },
+    {
+      "name": "search_group_just_below_tau_group",
+      "policy": "default",
+      "s1": 0.9,
+      "probabilities": [
+        0.5,
+        0.39,
+        0.11,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "state": "search",
+        "class_id": "ayam_geprek",
+        "chips": [],
+        "confidence": 0.5
+      }
+    },
+    {
+      "name": "note10_s4_rice_mound_never_hidden",
+      "policy": "default",
+      "s1": 0.8,
+      "probabilities": [
+        0.1,
+        0.0,
+        0.0,
+        0.1,
+        0.1,
+        0.0,
+        0.0,
+        0.0,
+        0.7
+      ],
+      "expected": {
+        "state": "search",
+        "class_id": null,
+        "chips": [],
+        "confidence": 0.7
+      }
+    },
+    {
+      "name": "search_s1_equal_tau_item_blocks_hide",
+      "policy": "default",
+      "s1": 0.4,
+      "probabilities": [
+        0.1,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.9
+      ],
+      "expected": {
+        "state": "search",
+        "class_id": null,
+        "chips": [],
+        "confidence": 0.9
+      }
+    },
+    {
+      "name": "note10_s5_heldout_rendang_search",
+      "policy": "default",
+      "s1": 0.9,
+      "probabilities": [
+        0.1,
+        0.0,
+        0.1,
+        0.1,
+        0.0,
+        0.0,
+        0.0,
+        0.6,
+        0.1
+      ],
+      "expected": {
+        "state": "search",
+        "class_id": "rendang",
+        "chips": [],
+        "confidence": 0.6
+      }
+    },
+    {
+      "name": "search_flat_distribution",
+      "policy": "default",
+      "s1": 0.9,
+      "probabilities": [
+        0.2,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "expected": {
+        "state": "search",
+        "class_id": "ayam_geprek",
+        "chips": [],
+        "confidence": 0.2
+      }
+    },
+    {
+      "name": "search_not_food_just_below_tau_nf",
+      "policy": "default",
+      "s1": 0.1,
+      "probabilities": [
+        0.31,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.69
+      ],
+      "expected": {
+        "state": "search",
+        "class_id": null,
+        "chips": [],
+        "confidence": 0.69
+      }
+    },
+    {
+      "name": "search_not_food_second_place",
+      "policy": "default",
+      "s1": 0.1,
+      "probabilities": [
+        0.6,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.4
+      ],
+      "expected": {
+        "state": "search",
+        "class_id": "ayam_geprek",
+        "chips": [],
+        "confidence": 0.6
+      }
+    },
+    {
+      "name": "search_tie_of_admitted_and_not_food_first_index_wins",
+      "policy": "default",
+      "s1": 0.1,
+      "probabilities": [
+        0.5,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.5
+      ],
+      "expected": {
+        "state": "search",
+        "class_id": "ayam_geprek",
+        "chips": [],
+        "confidence": 0.5
+      }
+    },
+    {
+      "name": "search_just_below_group_with_non_admitted_sibling",
+      "policy": "default",
+      "s1": 0.9,
+      "probabilities": [
+        0.79,
+        0.0,
+        0.21,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "state": "search",
+        "class_id": "ayam_geprek",
+        "chips": [],
+        "confidence": 0.79
+      }
+    },
+    {
+      "name": "search_all_mass_on_non_admitted",
+      "policy": "default",
+      "s1": 0.9,
+      "probabilities": [
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "state": "search",
+        "class_id": "ayam_bakar",
+        "chips": [],
+        "confidence": 1.0
+      }
+    },
+    {
+      "name": "search_singleton_family_below_tau_group",
+      "policy": "default",
+      "s1": 0.9,
+      "probabilities": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.79,
+        0.21
+      ],
+      "expected": {
+        "state": "search",
+        "class_id": "rendang",
+        "chips": [],
+        "confidence": 0.79
+      }
+    },
+    {
+      "name": "note10_s3_plate_rim_hide",
+      "policy": "default",
+      "s1": 0.12,
+      "probabilities": [
+        0.05,
+        0.0,
+        0.0,
+        0.05,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.9
+      ],
+      "expected": {
+        "state": "hide",
+        "class_id": "bukan_makanan",
+        "chips": [],
+        "confidence": 0.9
+      }
+    },
+    {
+      "name": "hide_boundary_equal_tau_nf",
+      "policy": "default",
+      "s1": 0.1,
+      "probabilities": [
+        0.3,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.7
+      ],
+      "expected": {
+        "state": "hide",
+        "class_id": "bukan_makanan",
+        "chips": [],
+        "confidence": 0.7
+      }
+    },
+    {
+      "name": "hide_s1_just_below_tau_item",
+      "policy": "default",
+      "s1": 0.39,
+      "probabilities": [
+        0.2,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.8
+      ],
+      "expected": {
+        "state": "hide",
+        "class_id": "bukan_makanan",
+        "chips": [],
+        "confidence": 0.8
+      }
+    },
+    {
+      "name": "hide_s1_zero_and_certain",
+      "policy": "default",
+      "s1": 0.0,
+      "probabilities": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "expected": {
+        "state": "hide",
+        "class_id": "bukan_makanan",
+        "chips": [],
+        "confidence": 1.0
+      }
+    },
+    {
+      "name": "hide_wins_over_confirmable_group",
+      "policy": "default",
+      "s1": 0.1,
+      "probabilities": [
+        0.15,
+        0.15,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.7
+      ],
+      "expected": {
+        "state": "hide",
+        "class_id": "bukan_makanan",
+        "chips": [],
+        "confidence": 0.7
+      }
+    },
+    {
+      "name": "no_dish_high_confidence_becomes_confirm",
+      "policy": "no_dish",
+      "s1": 0.9,
+      "probabilities": [
+        0.95,
+        0.04,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.01
+      ],
+      "expected": {
+        "state": "confirm",
+        "class_id": "ayam_geprek",
+        "chips": [
+          "ayam_geprek",
+          "ayam_goreng"
+        ],
+        "confidence": 0.99
+      }
+    },
+    {
+      "name": "no_dish_singleton_rendang_confirm",
+      "policy": "no_dish",
+      "s1": 0.9,
+      "probabilities": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.95,
+        0.05
+      ],
+      "expected": {
+        "state": "confirm",
+        "class_id": "rendang",
+        "chips": [
+          "rendang"
+        ],
+        "confidence": 0.95
+      }
+    },
+    {
+      "name": "no_dish_singleton_boundary_equal_tau_group",
+      "policy": "no_dish",
+      "s1": 0.9,
+      "probabilities": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.9,
+        0.1
+      ],
+      "expected": {
+        "state": "confirm",
+        "class_id": "rendang",
+        "chips": [
+          "rendang"
+        ],
+        "confidence": 0.9
+      }
+    },
+    {
+      "name": "no_dish_below_tau_group_search",
+      "policy": "no_dish",
+      "s1": 0.9,
+      "probabilities": [
+        0.8,
+        0.05,
+        0.15,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "state": "search",
+        "class_id": "ayam_geprek",
+        "chips": [],
+        "confidence": 0.8
+      }
+    },
+    {
+      "name": "no_dish_hide_still_applies",
+      "policy": "no_dish",
+      "s1": 0.1,
+      "probabilities": [
+        0.1,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.9
+      ],
+      "expected": {
+        "state": "hide",
+        "class_id": "bukan_makanan",
+        "chips": [],
+        "confidence": 0.9
+      }
+    },
+    {
+      "name": "hide_off_blocks_hide",
+      "policy": "hide_off",
+      "s1": 0.1,
+      "probabilities": [
+        0.01,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.99
+      ],
+      "expected": {
+        "state": "search",
+        "class_id": null,
+        "chips": [],
+        "confidence": 0.99
+      }
+    },
+    {
+      "name": "note10_s5_heldout_rendang_false_accept_when_tau_dish_low",
+      "policy": "permissive",
+      "s1": 0.9,
+      "probabilities": [
+        0.1,
+        0.0,
+        0.1,
+        0.1,
+        0.0,
+        0.0,
+        0.0,
+        0.6,
+        0.1
+      ],
+      "expected": {
+        "state": "prefill",
+        "class_id": "rendang",
+        "chips": [
+          "rendang"
+        ],
+        "confidence": 0.6
+      }
+    },
+    {
+      "name": "permissive_group_boundary_equal_tau_group",
+      "policy": "permissive",
+      "s1": 0.9,
+      "probabilities": [
+        0.35,
+        0.25,
+        0.4,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "state": "confirm",
+        "class_id": "ayam_geprek",
+        "chips": [
+          "ayam_geprek",
+          "ayam_goreng"
+        ],
+        "confidence": 0.6
+      }
+    },
+    {
+      "name": "permissive_not_food_top_still_confirms",
+      "policy": "permissive",
+      "s1": 0.8,
+      "probabilities": [
+        0.35,
+        0.25,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.4
+      ],
+      "expected": {
+        "state": "confirm",
+        "class_id": "ayam_geprek",
+        "chips": [
+          "ayam_geprek",
+          "ayam_goreng"
+        ],
+        "confidence": 0.6
+      }
+    },
+    {
+      "name": "confirm_off_prefill_still_applies",
+      "policy": "confirm_off",
+      "s1": 0.9,
+      "probabilities": [
+        0.9,
+        0.1,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "state": "prefill",
+        "class_id": "ayam_geprek",
+        "chips": [
+          "ayam_geprek"
+        ],
+        "confidence": 0.9
+      }
+    },
+    {
+      "name": "confirm_off_geprek_goreng_falls_to_search",
+      "policy": "confirm_off",
+      "s1": 0.9,
+      "probabilities": [
+        0.55,
+        0.4,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.05
+      ],
+      "expected": {
+        "state": "search",
+        "class_id": "ayam_geprek",
+        "chips": [],
+        "confidence": 0.55
+      }
+    },
+    {
+      "name": "note10_s6_nested_items_decide_independently_outer",
+      "policy": "default",
+      "s1": 0.9,
+      "probabilities": [
+        0.9,
+        0.1,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": {
+        "state": "prefill",
+        "class_id": "ayam_geprek",
+        "chips": [
+          "ayam_geprek"
+        ],
+        "confidence": 0.9
+      }
+    },
+    {
+      "name": "note10_s6_nested_items_decide_independently_inner",
+      "policy": "default",
+      "s1": 0.55,
+      "probabilities": [
+        0.15,
+        0.05,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.8
+      ],
+      "expected": {
+        "state": "search",
+        "class_id": null,
+        "chips": [],
+        "confidence": 0.8
+      }
+    }
+  ]
+}
