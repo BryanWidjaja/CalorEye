@@ -1,14 +1,31 @@
 import argparse
 import json
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
+from caloreye import preprocess
+from caloreye.contracts import BUNDLE_SCHEMA_VERSION, LabelSpace
 from caloreye.paths import REPO_ROOT_DIR, get_data_root_dir
 from caloreye.runs import hash_file
 
 CONTRACTS_DIR = REPO_ROOT_DIR / "ml" / "contracts"
-SCHEMA_PATH = CONTRACTS_DIR / "bundle_manifest.schema.json"
+SCHEMA_PATH = CONTRACTS_DIR / "bundle_manifest.v1.schema.json"
+SCHEMA_V2_PATH = CONTRACTS_DIR / "bundle_manifest.schema.json"
 EXAMPLE_PATH = CONTRACTS_DIR / "bundle_manifest.example.json"
+LEGACY_SCHEMA_VERSION = 1
+MINIMUM_APP_VERSION = "0.1.0"
+MINIMUM_DECODER_VERSION = "0.1.0"
+JOINT_MODEL_VERSION = "trained-v2"
+STAGE_ONE_EXPORTER = "Ultralytics ExecuTorch static batch 1 CPU"
+STAGE_ONE_EXPORTER_V2 = "Ultralytics ExecuTorch static batch 1 CPU with make_delegable rewrite"
+STAGE_TWO_DELEGATE = "XNNPACK static batch 1"
+TARGET_ABIS = ["arm64-v8a"]
+PRECISION = "float32"
+SCORE_PATH = "linear head logits then temperature softmax"
+MANIFEST_NAME = "bundle_manifest.json"
+BATCH_SIZE = 1
+RGB_CHANNEL_COUNT = 3
 MODEL_DIR_NAME = "models"
 FOOD_PROGRAM_RELATIVE_PATH = Path("yolo26n-seg-food_executorch_model") / "model.pte"
 CLASSIFIER_PROGRAM_RELATIVE_PATH = Path("efficientnet-b0-seven.pte")
@@ -27,6 +44,10 @@ CONTAINMENT_THRESHOLD = 0.9
 CONTAINMENT_BOX_IOU = 0.5
 EXPECTED_DETECTION_SHAPE = [1, 37, 8400]
 EXPECTED_PROTOTYPE_SHAPE = [1, 32, 160, 160]
+DECODE_TEMPLATE_SIGNATURE = {
+    "detection_shape": EXPECTED_DETECTION_SHAPE,
+    "prototype_shape": EXPECTED_PROTOTYPE_SHAPE
+}
 CLASS_ROWS = (
     ("6", "ayam geprek"),
     ("5", "ayam goreng"),
@@ -261,23 +282,147 @@ def validate_manifest(manifest: dict, schema: dict, model_dir: Path | None = Non
     if raw_outputs[1]["shape"] != EXPECTED_PROTOTYPE_SHAPE:
         raise ValueError(f"Expected prototype shape {EXPECTED_PROTOTYPE_SHAPE}")
 
+    if manifest["schema_version"] == BUNDLE_SCHEMA_VERSION:
+        check_stage_two_shapes(manifest)
+
     if model_dir is None:
         return
 
     for asset in manifest["assets"].values():
-        relative_path = Path(asset["filename"])
+        check_asset_integrity(asset, model_dir)
 
-        if relative_path.is_absolute() or ".." in relative_path.parts:
-            raise ValueError(f"Expected a relative asset filename, found {relative_path}")
+def check_stage_two_shapes(manifest: dict) -> None:
+    class_count = len(manifest["classes"])
+    output_shape = manifest["stage_two"]["output_shape"]
+    input_shape = manifest["stage_two"]["input_shape"]
+    expected_batch = [BATCH_SIZE, class_count]
 
-        asset_path = model_dir / relative_path
-        actual_hash = hash_file(asset_path)
+    if output_shape != expected_batch:
+        raise ValueError(f"Expected stage two output shape {expected_batch}, found {output_shape}")
 
-        if actual_hash is None:
-            raise ValueError(f"Asset missing at {asset_path}")
+    is_square = input_shape[2] == input_shape[3]
 
-        if actual_hash != asset["sha256"] or asset_path.stat().st_size != asset["bytes"]:
-            raise ValueError(f"Asset integrity mismatch at {asset_path}")
+    if input_shape[:2] != [BATCH_SIZE, RGB_CHANNEL_COUNT] or not is_square:
+        raise ValueError(f"Expected stage two input shape [1, 3, S, S], found {input_shape}")
+
+def check_asset_integrity(asset: dict, model_dir: Path) -> None:
+    relative_path = Path(asset["filename"])
+
+    if relative_path.is_absolute() or ".." in relative_path.parts:
+        raise ValueError(f"Expected a relative asset filename, found {relative_path}")
+
+    asset_path = model_dir / relative_path
+    actual_hash = hash_file(asset_path)
+
+    if actual_hash is None:
+        raise ValueError(f"Asset missing at {asset_path}")
+
+    if actual_hash != asset["sha256"] or asset_path.stat().st_size != asset["bytes"]:
+        raise ValueError(f"Asset integrity mismatch at {asset_path}")
+
+def build_v1_base() -> dict:
+    return {
+        "schema_version": LEGACY_SCHEMA_VERSION,
+        "minimum_app_version": MINIMUM_APP_VERSION,
+        "minimum_decoder_version": MINIMUM_DECODER_VERSION,
+        "environment": {
+            "precision": PRECISION,
+            "stage_one_exporter": STAGE_ONE_EXPORTER,
+            "stage_two_delegate": STAGE_TWO_DELEGATE,
+            "target_abis": list(TARGET_ABIS)
+        },
+        "pixels": preprocess.describe_pixels()
+    }
+
+@dataclass(frozen=True)
+class ManifestSpec:
+    bundle_id: str
+    created_at_utc: str
+    code_revision: str | None
+    hashes: dict
+    training_runs: dict
+    assets: dict
+    delegation: dict
+    environment_versions: dict
+    signature: dict
+    policy: dict
+    label_space: LabelSpace
+    stage_two_size: int
+
+def build_classes(label_space: LabelSpace) -> list[dict]:
+    classes = []
+
+    for label_class in label_space.classes:
+        classes.append(
+            {
+                "index": label_class.s2_index,
+                "source_id": label_class.class_id,
+                "name_id": label_class.name_id
+            }
+        )
+
+    return classes
+
+def build_decode_v2(policy: dict) -> dict:
+    decode = dict(describe_stage_one(DECODE_TEMPLATE_SIGNATURE)["decode"])
+    decode.pop("score_threshold")
+    decode["tau_item_low"] = policy["tau_item_low"]
+    decode["tau_item"] = policy["tau_item"]
+    decode["max_items"] = policy["max_items"]
+
+    return decode
+
+def build_environment_v2(versions: dict) -> dict:
+    environment = build_v1_base()["environment"]
+    environment["stage_one_exporter"] = STAGE_ONE_EXPORTER_V2
+    environment["python"] = sys.version.split()[0]
+
+    for package_name in ("torch", "timm", "ultralytics", "executorch"):
+        environment[package_name] = versions.get(package_name)
+
+    return environment
+
+def build_stage_blocks_v2(spec: ManifestSpec, class_count: int) -> tuple[dict, dict]:
+    described = preprocess.describe(spec.stage_two_size)
+    stage_one = dict(described["stage_one"])
+    stage_one["raw_outputs"] = describe_stage_one(spec.signature)["raw_outputs"]
+    stage_one["decode"] = build_decode_v2(spec.policy)
+    stage_two = dict(described["stage_two"])
+    stage_two["output_shape"] = [BATCH_SIZE, class_count]
+    stage_two["score_path"] = SCORE_PATH
+
+    return stage_one, stage_two
+
+def build_manifest_v2(spec: ManifestSpec) -> dict:
+    classes = build_classes(spec.label_space)
+    stage_one, stage_two = build_stage_blocks_v2(spec, len(classes))
+    policy = spec.policy
+
+    return {
+        "schema_version": BUNDLE_SCHEMA_VERSION,
+        "bundle_id": spec.bundle_id,
+        "joint_model_version": JOINT_MODEL_VERSION,
+        "minimum_app_version": MINIMUM_APP_VERSION,
+        "minimum_decoder_version": MINIMUM_DECODER_VERSION,
+        "created_at_utc": spec.created_at_utc,
+        "code_revision": spec.code_revision,
+        "dataset_manifest_sha256": spec.hashes.get("dataset_manifest_sha256"),
+        "split_sha256": spec.hashes.get("split_sha256"),
+        "frozen_sets_sha256": spec.hashes.get("frozen_sets_sha256"),
+        "training_runs": dict(spec.training_runs),
+        "assets": spec.assets,
+        "delegation": spec.delegation,
+        "environment": build_environment_v2(spec.environment_versions),
+        "pixels": preprocess.describe_pixels(),
+        "stage_one": stage_one,
+        "stage_two": stage_two,
+        "classes": classes,
+        "thresholds": {
+            "temperature": policy["temperature"],
+            "dish_acceptance": policy["tau_dish"],
+            "not_food": policy["tau_nf"]
+        }
+    }
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser()
@@ -287,7 +432,8 @@ def main(argv: list[str] | None = None) -> None:
     manifest = build_manifest(arguments.run_dir, model_dir)
     schema = load_json(SCHEMA_PATH)
     validate_manifest(manifest, schema, model_dir)
-    EXAMPLE_PATH.write_text(json.dumps(manifest, indent=JSON_INDENT) + "\n", encoding="utf-8")
+    manifest_path = arguments.run_dir / MANIFEST_NAME
+    manifest_path.write_text(json.dumps(manifest, indent=JSON_INDENT) + "\n", encoding="utf-8")
 
 if __name__ == "__main__":
     main()

@@ -1,37 +1,70 @@
 {
-  "schema_version": 1,
-  "bundle_id": "20261017T161305Z-export-spike-a4654cb2",
-  "joint_model_version": "spike-0",
+  "schema_version": 2,
+  "bundle_id": "example-bundle",
+  "joint_model_version": "trained-v2",
   "minimum_app_version": "0.1.0",
   "minimum_decoder_version": "0.1.0",
-  "created_at_utc": "2026-10-17T16:13:05.832507+00:00",
+  "created_at_utc": "2026-11-14T00:00:00+00:00",
   "code_revision": "d87b55f6dea6296e9827a88fde2c853ea7fe59c2",
   "dataset_manifest_sha256": null,
-  "split_sha256": null,
+  "split_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "frozen_sets_sha256": "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210",
+  "training_runs": {
+    "stage_one": "20261110T000000Z-stage1-train-0a1b2c3d",
+    "stage_two": "20261111T000000Z-stage2-train-4e5f6a7b"
+  },
   "assets": {
     "stage_one": {
-      "filename": "yolo26n-seg-food_executorch_model/model.pte",
-      "sha256": "ff74b408722123fc2dca1863f13568131e9038de516b0dbf7010b395f9436bb6",
-      "bytes": 11005568
+      "filename": "stage_one.pte",
+      "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "bytes": 11005568,
+      "source_weights_sha256": "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"
     },
     "stage_two": {
-      "filename": "efficientnet-b0-seven.pte",
-      "sha256": "e7f13160e51262f679d91085ae9dc021a04d4c4de81ec9ca2cf4e912fe17671b",
-      "bytes": 16060188
+      "filename": "stage_two.pte",
+      "sha256": "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210",
+      "bytes": 16060188,
+      "source_weights_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    },
+    "label_space": {
+      "filename": "label_space.json",
+      "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "bytes": 2048
+    },
+    "policy": {
+      "filename": "policy.json",
+      "sha256": "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210",
+      "bytes": 1024
+    }
+  },
+  "delegation": {
+    "stage_one": {
+      "non_delegated": 0,
+      "subgraphs": 1,
+      "by_op": {
+        "getitem": 2
+      }
+    },
+    "stage_two": {
+      "non_delegated": 0,
+      "subgraphs": 1,
+      "by_op": {
+        "getitem": 1
+      }
     }
   },
   "environment": {
+    "precision": "float32",
+    "stage_one_exporter": "Ultralytics ExecuTorch static batch 1 CPU with make_delegable rewrite",
+    "stage_two_delegate": "XNNPACK static batch 1",
+    "target_abis": [
+      "arm64-v8a"
+    ],
     "python": "3.12.3",
     "torch": "2.14.0+cu126",
     "timm": "1.0.29",
     "ultralytics": "8.4.154",
-    "executorch": "1.5.1",
-    "precision": "float32",
-    "stage_one_exporter": "Ultralytics ExecuTorch static batch 1 CPU",
-    "stage_two_delegate": "XNNPACK static batch 1",
-    "target_abis": [
-      "arm64-v8a"
-    ]
+    "executorch": "1.5.1"
   },
   "pixels": {
     "exif_orientation": "apply once before geometry, orientations 1-8",
@@ -99,7 +132,6 @@
       "head": "one-to-many, no embedded NMS",
       "box_encoding": "center xywh pixels in letterboxed input",
       "class_score": "probability already in [0,1]",
-      "score_threshold": 0.25,
       "score_comparison": ">",
       "nms": "class agnostic box IoU, score descending then anchor ascending",
       "nms_iou_threshold": 0.7,
@@ -107,7 +139,10 @@
       "mask": "coefficients @ prototypes, bilinear upsample to the 640x640 input, >0, then crop to the box at input resolution",
       "mask_iou_dedupe": 0.8,
       "containment_threshold": 0.9,
-      "containment_box_iou_guard": 0.5
+      "containment_box_iou_guard": 0.5,
+      "tau_item_low": 0.2,
+      "tau_item": 0.4,
+      "max_items": 12
     }
   },
   "stage_two": {
@@ -133,50 +168,60 @@
     ],
     "output_shape": [
       1,
-      7
+      9
     ],
     "score_path": "linear head logits then temperature softmax"
   },
   "classes": [
     {
       "index": 0,
-      "source_id": "6",
-      "name_id": "ayam geprek"
+      "source_id": "ayam_geprek",
+      "name_id": "Ayam Geprek"
     },
     {
       "index": 1,
-      "source_id": "5",
-      "name_id": "ayam goreng"
+      "source_id": "ayam_goreng",
+      "name_id": "Ayam Goreng"
     },
     {
       "index": 2,
-      "source_id": "39",
-      "name_id": "rendang"
+      "source_id": "ayam_bakar",
+      "name_id": "Ayam Bakar"
     },
     {
       "index": 3,
-      "source_id": "B1",
-      "name_id": "beef burger"
+      "source_id": "nasi_goreng",
+      "name_id": "Nasi Goreng"
     },
     {
       "index": 4,
-      "source_id": "11",
-      "name_id": "mie goreng"
+      "source_id": "nasi_uduk",
+      "name_id": "Nasi Uduk"
     },
     {
       "index": 5,
-      "source_id": "1",
-      "name_id": "nasi putih"
+      "source_id": "nasi_kuning",
+      "name_id": "Nasi Kuning"
     },
     {
       "index": 6,
-      "source_id": "reserved",
-      "name_id": "bukan_makanan"
+      "source_id": "nasi_padang",
+      "name_id": "Nasi Padang"
+    },
+    {
+      "index": 7,
+      "source_id": "rendang",
+      "name_id": "Rendang"
+    },
+    {
+      "index": 8,
+      "source_id": "bukan_makanan",
+      "name_id": "Bukan Makanan"
     }
   ],
   "thresholds": {
-    "temperature": null,
-    "dish_acceptance": null,
-    "not_food": null
+    "temperature": 1.0,
+    "dish_acceptance": 0.8,
+    "not_food": 0.7
   }
 }
