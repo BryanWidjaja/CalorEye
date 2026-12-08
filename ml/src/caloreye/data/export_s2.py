@@ -6,6 +6,12 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 
+from caloreye.contracts import (
+    ORIGIN_GT_BOX,
+    ORIGIN_NOT_FOOD,
+    ORIGIN_REAL_NONFOOD,
+    ORIGIN_WHOLE,
+)
 from caloreye.data.export_s1 import (
     DATASETS_DIR_NAME,
     decode_annotation_mask,
@@ -22,10 +28,6 @@ STAGE_TWO_DIR_NAME = "stage2"
 CROPS_NAME = "crops.parquet"
 CLASS_SOURCE_IDS = ("6", "5", "39", "B1", "11", "1")
 NOT_FOOD_INDEX = 6
-ORIGIN_WHOLE = "whole"
-ORIGIN_GT_BOX = "gt_box"
-ORIGIN_NOT_FOOD = "bukan_makanan"
-ORIGIN_REAL_NONFOOD = "real_nonfood"
 REAL_NONFOOD_SHARE = 0.7
 REAL_NONFOOD_SEED = 1
 MAX_NEGATIVE_FOOD_OVERLAP = 0.2
@@ -184,14 +186,57 @@ def build_real_rows(nonfood_records: list[dict], train_limit: int) -> list[dict]
 
     return rows
 
+def count_train_rows(rows: list[dict]) -> int:
+    count = 0
+
+    for row in rows:
+        if row["split"] == TRAIN_SPLIT_NAME:
+            count += 1
+
+    return count
+
+def limit_train_rows(rows: list[dict], train_limit: int) -> list[dict]:
+    kept = []
+    train_kept = 0
+
+    for row in rows:
+        if row["split"] != TRAIN_SPLIT_NAME:
+            kept.append(row)
+            continue
+
+        if train_kept < train_limit:
+            kept.append(row)
+            train_kept += 1
+
+    return kept
+
+def build_synthetic_rows(
+        *,
+        payload: dict,
+        negatives: list[dict],
+        splits: dict,
+        limit: int,
+        real_train_count: int
+    ) -> tuple[list[dict], list[dict]]:
+    grouped = group_annotations(payload)
+    records = {record["image_id"]: record for record in payload["images"]}
+    rng = random.Random(PATCH_SEED)
+    negative_rows = build_negative_rows(negatives, records, splits, limit, rng)
+    patch_rows = build_patch_rows(payload, grouped, splits, limit - len(negative_rows), rng)
+    train_total = count_train_rows(negative_rows) + count_train_rows(patch_rows)
+    train_limit = max(train_total - real_train_count, 0)
+    negative_rows = limit_train_rows(negative_rows, train_limit)
+    patch_train_limit = max(train_limit - count_train_rows(negative_rows), 0)
+    patch_rows = limit_train_rows(patch_rows, patch_train_limit)
+
+    return negative_rows, patch_rows
+
 def export_stage_two(data_root: Path) -> list[str]:
     payload = load_instances(data_root)
     grouped = group_annotations(payload)
     splits = load_split_lookup(data_root)
     negatives_path = data_root / STORE_DIR_NAME / NEGATIVES_NAME
     negatives = json.loads(negatives_path.read_text(encoding="utf-8"))["annotations"]
-    records = {record["image_id"]: record for record in payload["images"]}
-    rng = random.Random(PATCH_SEED)
     dish_rows = build_dish_rows(payload, grouped, splits)
     whole_rows = [row for row in dish_rows if row["origin"] == ORIGIN_WHOLE]
     whole_count = len(whole_rows)
@@ -204,9 +249,13 @@ def export_stage_two(data_root: Path) -> list[str]:
 
     real_rows = build_real_rows(nonfood_records, real_limit)
     real_train_count = len([row for row in real_rows if row["split"] == TRAIN_SPLIT_NAME])
-    synthetic_limit = limit - real_train_count
-    negative_rows = build_negative_rows(negatives, records, splits, synthetic_limit, rng)
-    patch_rows = build_patch_rows(payload, grouped, splits, synthetic_limit - len(negative_rows), rng)
+    negative_rows, patch_rows = build_synthetic_rows(
+        payload=payload,
+        negatives=negatives,
+        splits=splits,
+        limit=limit,
+        real_train_count=real_train_count
+    )
     frame = pl.DataFrame(dish_rows + negative_rows + patch_rows + real_rows, schema=SCHEMA)
     output_dir = data_root / DATASETS_DIR_NAME / STAGE_TWO_DIR_NAME
     output_dir.mkdir(parents=True, exist_ok=True)

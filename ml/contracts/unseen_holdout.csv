@@ -1,0 +1,135 @@
+source_id,name_id,role
+100,Serabi / surabi,calib
+3,Nasi campur / rames,calib
+32,Nasi liwet Solo,test
+33,Nasi timbel,calib
+4,Nasi Padang,calib
+41,Soto Betawi,test
+43,Soto Madura,calib
+45,Sop iga,calib
+46,Tongseng kambing,calib
+47,Gulai ayam,test
+48,Sate kambing,test
+49,Sate taichan,test
+50,Pecel lele,test
+54,Ayam kecap,test
+68,Karedok,test
+69,Lalapan,calib
+70,Sambal terasi,calib
+71,Sambal bawang,calib
+78,Lumpia Semarang,test
+81,Cilor,test
+83,Telur gulung,test
+90,Mie pedas,test
+92,Rujak cingur,test
+93,Tahu tek,test
+94,Lontong balap,test
+B14,Tteokbokki / kimbap,calib
+B15,Roti tawar / bread slices,test
+B16,Roti manis / bun / roti cokelat,test
+B19,Biskuit / cookies,calib
+B2,Burger variants,test
+B22,Popcorn / keripik kentang,test
+B23,Kacang goreng / kacang tanah,calib
+B24,Oatmeal / cereal / bubur instan,test
+B26,Ubi / singkong rebus,test
+B27,Jagung rebus / bakar,calib
+B28,Kentang rebus,calib
+B29,Bubur kacang hijau / ketan hitam / sumsum,test
+B31,Bubur sumsum,test
+B32,Kolak,calib
+B33,Pempek,calib
+B34,Otak-otak,test
+B35,Tekwan,test
+B36,Tahu campur / tahu telur,test
+B37,Mie Aceh,calib
+B38,Mie kocok / mie rebus,test
+B39,Bebek goreng,test
+B40,Ayam rica-rica,test
+B41,Ayam kremes,calib
+B42,Sate Padang,calib
+B43,Sate lilit,test
+B44,Sate usus / ati ampela / sapi,test
+B45,Sop buntut,test
+B46,Sop kambing / gulai kambing,calib
+B47,Empal gentong,calib
+B48,Coto Makassar / konro,test
+B49,Tengkleng,calib
+B50,Iga penyet / iga bakar,test
+B51,Dendeng balado / empal goreng / gepuk,calib
+B52,Abon,calib
+B53,Udang goreng / balado,test
+B54,Cumi goreng / saus,calib
+B55,Ikan asin,calib
+B56,Pepes ikan / pepes tahu,calib
+B57,Kepiting / seafood saus,calib
+B58,Ati ampela / ceker / jeroan goreng,calib
+B60,Telur asin,test
+B61,Bayam bening / sayur bayam,test
+B62,Sayur sop,test
+B63,Terong balado,test
+B64,Kentang balado,test
+B65,Oncom goreng / tempe kering,test
+B66,Tahu sumedang / tahu crispy,calib
+B67,Singkong / ubi goreng,calib
+B68,Tumis labu siam / sayur nangka / tauge,test
+B69,Acar / asinan,test
+B70,Sambal hijau / matah / dabu-dabu / botol,calib
+B71,Bawang goreng / saus tomat / kecap,calib
+B72,Selat Solo,test
+B73,Kerak telor,test
+B74,Rujak buah / asinan buah,calib
+B75,Lemper / arem-arem,calib
+B76,Onde-onde,calib
+B77,Nagasari / kue lapis / getuk,test
+B78,Dadar gulung,test
+B79,Kue putu / putu ayu / kue cucur / apem,test
+B80,Cenil / wajik / jadah,calib
+B81,Bika ambon / lapis legit / bolu kukus,test
+B82,Kue cubit / pukis / kue lumpur,test
+B83,Bakpia / wingko / kue ape,calib
+B84,Pisang molen / pisang bakar,calib
+B85,Roti canai / roti john,calib
+B87,Jeruk / apel / pir,calib
+B88,Semangka / melon,calib
+B89,Pepaya / mangga / nanas,calib
+B90,Anggur / jambu / salak / rambutan,test
+B91,Alpukat / durian / manggis,test
+B92,Gorengan campur,calib
+B93,Nasi box / prasmanan / catering plate,calib
+B94,Nasi pecel,test
+B95,Angkringan spread,calib
+B96,Minuman in cup/glass,test
+B97,"Other drinks: kemasan/soda, wedang-bandrek-bajigur, es campur-teler-cendol-dawet",test
+N100,Bagel / muffin / cupcake,test
+N101,Spring roll / lumpia goreng,test
+N102,Samosa / kue pastel,test
+N103,Chicken curry / kari ayam,test
+N106,Ayam geprek keju / ayam geprek mozzarella,test
+N107,Nasi ayam bakar / nasi ayam goreng set,calib
+N108,Paket hemat ayam + nasi + es teh,calib
+N112,Mie ayam bakso pangsit,calib
+N116,Rendang padang daging kering,test
+N117,Nasi goreng ayam / nasi goreng sosis / nasi goreng kampung,test
+N118,Mie goreng seafood / mie goreng jawa / mie goreng telur,calib
+N119,Nasi putih hangat dengan sayur,calib
+N120,Ayam goreng krispi,calib
+N121,Ayam goreng kremes / ayam goreng lengkuas,test
+N126,Sambal ijo / sambal terasi dalam cobek,test
+N127,Kerupuk putih / kerupuk udang di piring,calib
+N128,Lalapan timun kol kemangi,calib
+N20,Ayam panggang / ayam utuh,test
+N30,Salmon panggang / steak ikan,calib
+N4,Nasi ayam Hainan,test
+N48,Kue sus / egg tart,calib
+N51,Churros / donat kentang,calib
+N52,Takoyaki,calib
+N53,Gyoza,calib
+N54,Bibimbap,calib
+N93,Mac and cheese,test
+N94,Lasagna / macaroni schotel,test
+N95,Garlic bread / roti bawang,calib
+N96,Tacos / burrito bowl,test
+N97,Fish and chips,calib
+N98,Onion rings / bawang goreng tepung,calib
+N99,Caesar salad / salad ayam,calib

@@ -1,0 +1,80 @@
+{
+  "legacy_s1_val_v2": {
+    "created_utc": "2026-11-14T10:58:28.067379+00:00",
+    "path": "datasets/frozen/legacy_s1_val_v2.txt",
+    "rows": 3580,
+    "sha256": "889dba2b0cce3d6649361b3c06c4730d4693021c1de25de15c5b83a2c884bf06"
+  },
+  "legacy_s2_val_v2": {
+    "created_utc": "2026-11-14T10:58:28.055028+00:00",
+    "path": "datasets/frozen/legacy_s2_val_v2.parquet",
+    "rows": 953,
+    "sha256": "effa7de0189f598482f2e87a86c99a117401df77f0fedcc536633ec687b1a194"
+  },
+  "nonfood_calib": {
+    "created_utc": "2026-11-14T17:46:03.370250+00:00",
+    "path": "datasets/frozen/nonfood_calib.txt",
+    "rows": 197,
+    "sha256": "9785c6da3d10c63a23a837ab78c941e9d484026fd01183442c41beaa99cc38d8"
+  },
+  "nonfood_test": {
+    "created_utc": "2026-11-14T17:46:03.420172+00:00",
+    "path": "datasets/frozen/nonfood_test.txt",
+    "rows": 168,
+    "sha256": "33a07432d76932f5abf03666865ca76b89c1ba64e7e655f578dde5ffd5290f25"
+  },
+  "s1_calib": {
+    "created_utc": "2026-11-14T17:46:03.165577+00:00",
+    "path": "datasets/frozen/s1_calib.parquet",
+    "rows": 1611,
+    "sha256": "8d05eb595797003452f9737d0907b9d8ed5b1cb85cc2a063e3e850d31f28eb3b"
+  },
+  "s1_test_web": {
+    "created_utc": "2026-11-14T17:46:03.224249+00:00",
+    "path": "datasets/frozen/s1_test_web.parquet",
+    "rows": 2169,
+    "sha256": "7d97314fb7819b3d44b29506f66686c76d33afc21d2ef1144b51dae53109e2e1"
+  },
+  "s1_val": {
+    "created_utc": "2026-11-14T17:46:03.103982+00:00",
+    "path": "datasets/frozen/s1_val.parquet",
+    "rows": 3771,
+    "sha256": "826a7c01ab91f85ea9e00cf4ceeb9f96e2df86e6424ca3d0890d240b2bdcf795"
+  },
+  "s2_calib": {
+    "created_utc": "2026-11-15T01:15:10.876111+00:00",
+    "path": "datasets/frozen/s2_calib.parquet",
+    "rows": 6546,
+    "sha256": "5ddbc5a2cbada5d1f3f75d2a74c97a9e05f027bb98dec6bbdf0589a5082cb746"
+  },
+  "s2_test_web": {
+    "created_utc": "2026-11-15T01:15:10.922112+00:00",
+    "path": "datasets/frozen/s2_test_web.parquet",
+    "rows": 8963,
+    "sha256": "089aa470c88dddf627e6a8b296d9ac4da6b4ecdea10c4f453c8e60249f86aaeb"
+  },
+  "s2_val": {
+    "created_utc": "2026-11-15T01:15:10.828910+00:00",
+    "path": "datasets/frozen/s2_val.parquet",
+    "rows": 13669,
+    "sha256": "6532f6bbebaa4a2999d453b790b72b1f72cc46c7460ef2430e4e366cc639aa43"
+  },
+  "splits_v2": {
+    "created_utc": "2026-11-14T10:58:28.142534+00:00",
+    "path": "datasets/frozen/splits_v2.parquet",
+    "rows": 154662,
+    "sha256": "1efe9d31f67095aa40a8688ae51da0ef7591183677ce0ab845e9993eecfba0f8"
+  },
+  "unseen_calib": {
+    "created_utc": "2026-11-14T17:46:03.273023+00:00",
+    "path": "datasets/frozen/unseen_calib.parquet",
+    "rows": 514,
+    "sha256": "4587ea1df18c794cc2e2a81b42b0ac38cb97f1632081a18847783b5bcbca46c1"
+  },
+  "unseen_test": {
+    "created_utc": "2026-11-14T17:46:03.320384+00:00",
+    "path": "datasets/frozen/unseen_test.parquet",
+    "rows": 571,
+    "sha256": "4d347ee777fed3a86b519003ee9896a7c4d8a158e45c3854680d2e81b1787b21"
+  }
+}
