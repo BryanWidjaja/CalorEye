@@ -20,6 +20,12 @@ DATA_ACTION_MODULES = {
     "triage": "caloreye.data.triage",
     "merge": "caloreye.data.merge_acquisition",
     "split": "caloreye.data.splits",
+    "split-v2": "caloreye.data.splits_v2",
+    "freeze": "caloreye.data.frozen",
+    "crops-v2": "caloreye.data.crops_v2",
+    "teacher": "caloreye.data.instance_labels",
+    "gold-sheets": "caloreye.data.gold_sheets",
+    "policy-fit": "caloreye.policy_fit",
     "balance": "caloreye.data.balance",
     "nearcopy": "caloreye.data.nearcopy",
     "sam3": "caloreye.data.sam3_label",
@@ -30,6 +36,7 @@ DATA_ACTION_MODULES = {
     "stage2-ood": "caloreye.stage2.ood",
     "stage2-other": "caloreye.stage2.other_class",
     "eval-run": "caloreye.evalx.run",
+    "eval-baseline-table": "caloreye.evalx.table",
     "export-trained": "caloreye.export.trained",
     "export-s1": "caloreye.data.export_s1",
     "export-s2": "caloreye.data.export_s2"
@@ -161,8 +168,13 @@ def main(argv: list[str] | None = None) -> None:
     data_actions.add_parser("split", help="freeze grouped train and val splits")
     data_actions.add_parser("balance", help="select a balanced image set for sam3 labelling")
     data_actions.add_parser("nearcopy", help="group near-identical images across dishes")
+    data_actions.add_parser("split-v2", help="write splits-v2 with near-copy quarantine")
+    data_actions.add_parser("freeze", help="freeze or verify an evaluation set")
+    data_actions.add_parser("crops-v2", help="write stage two crops v2 table")
     label_command = commands.add_parser("label", help="pseudo labelling")
-    label_command.add_argument("label_action", choices=["sam3"])
+    label_command.add_argument("label_action", choices=["sam3", "teacher", "gold-sheets"])
+    policy_command = commands.add_parser("policy", help="decision policy")
+    policy_command.add_argument("policy_action", choices=["fit"])
     data_actions.add_parser("export-s1", help="write yolo segmentation dataset")
     data_actions.add_parser("export-s2", help="write crop spec table")
     stage_one_command = commands.add_parser("stage1", help="stage one model")
@@ -170,7 +182,7 @@ def main(argv: list[str] | None = None) -> None:
     stage_two_command = commands.add_parser("stage2", help="stage two model")
     stage_two_command.add_argument("stage2_action", choices=["train", "calibrate", "ood", "other"])
     eval_command = commands.add_parser("eval", help="evaluation harness")
-    eval_command.add_argument("eval_action", choices=["run"])
+    eval_command.add_argument("eval_action", choices=["run", "baseline-table"])
     commands.add_parser("goldens", help="generate synthetic preprocessing vectors")
     taxonomy_command = commands.add_parser("taxonomy", help="class map build and check")
     taxonomy_command.add_argument("taxonomy_action", choices=["check", "build"])
@@ -199,6 +211,9 @@ def main(argv: list[str] | None = None) -> None:
 
     if arguments.command == "label":
         run_data_action(arguments.label_action, remaining)
+
+    if arguments.command == "policy":
+        run_data_action(f"policy-{arguments.policy_action}", remaining)
 
     if arguments.command == "taxonomy":
         from caloreye.taxonomy import main as run_taxonomy
