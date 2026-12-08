@@ -38,6 +38,7 @@ PARITY_REL_TOLERANCE = 1e-3
 PROBABILITY_FLOOR = 1e-12
 JSON_INDENT = 2
 SPLIT_VAL = "val"
+CALIB_LABEL_SOURCE = "query/teacher instance labels, web calib"
 
 def collect_runtime_logits(
         program_path: Path,
@@ -119,6 +120,68 @@ def negative_log_likelihood(probabilities: np.ndarray, labels: np.ndarray) -> fl
     chosen = probabilities[np.arange(len(labels)), labels]
 
     return float(-np.log(np.clip(chosen, PROBABILITY_FLOOR, 1.0)).mean())
+
+def class_balanced_weights(labels: np.ndarray, class_count: int) -> np.ndarray:
+    labels = np.asarray(labels, dtype=int)
+    counts = np.bincount(labels, minlength=class_count)
+    weights = 1.0 / counts[labels]
+
+    return weights / weights.sum()
+
+def fit_temperature_weighted(
+        logits: np.ndarray,
+        labels: np.ndarray,
+        weights: np.ndarray
+    ) -> float:
+    logit_tensor = torch.tensor(logits, dtype=torch.float64)
+    label_tensor = torch.tensor(labels, dtype=torch.long)
+    weight_tensor = torch.tensor(weights, dtype=torch.float64)
+    weight_tensor = weight_tensor / weight_tensor.sum()
+    log_temperature = torch.tensor(INITIAL_LOG_TEMPERATURE, dtype=torch.float64, requires_grad=True)
+    optimizer = torch.optim.LBFGS([log_temperature], max_iter=LBFGS_ITERATIONS)
+
+    def closure() -> torch.Tensor:
+        optimizer.zero_grad()
+        scaled = logit_tensor / log_temperature.exp()
+        losses = torch.nn.functional.cross_entropy(scaled, label_tensor, reduction="none")
+        loss = (losses * weight_tensor).sum()
+        loss.backward()
+
+        return loss
+
+    optimizer.step(closure)
+
+    return float(log_temperature.detach().exp())
+
+def weighted_negative_log_likelihood(
+        probabilities: np.ndarray,
+        labels: np.ndarray,
+        weights: np.ndarray
+    ) -> float:
+    chosen = probabilities[np.arange(len(labels)), labels]
+    losses = -np.log(np.clip(chosen, PROBABILITY_FLOOR, 1.0))
+    normalised = np.asarray(weights, dtype=float) / np.sum(weights)
+
+    return float((losses * normalised).sum())
+
+def fit_calib_temperature(logits: np.ndarray, labels: np.ndarray) -> dict:
+    labels = np.asarray(labels, dtype=int)
+    weights = class_balanced_weights(labels, logits.shape[1])
+    temperature = fit_temperature_weighted(logits, labels, weights)
+    raw_probabilities = softmax_matrix(logits)
+    calibrated = softmax_matrix(logits, temperature)
+    ece_before, _ = expected_calibration_error(raw_probabilities, labels)
+    ece_after, _ = expected_calibration_error(calibrated, labels)
+
+    return {
+        "temperature": temperature,
+        "nll_before": weighted_negative_log_likelihood(raw_probabilities, labels, weights),
+        "nll_after": weighted_negative_log_likelihood(calibrated, labels, weights),
+        "ece_before": ece_before,
+        "ece_after": ece_after,
+        "n": int(len(labels)),
+        "label_source": CALIB_LABEL_SOURCE
+    }
 
 def dish_confidence(probabilities: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     dish_probabilities = probabilities[:, :NOT_FOOD_INDEX]

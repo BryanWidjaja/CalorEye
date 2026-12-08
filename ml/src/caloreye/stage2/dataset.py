@@ -1,6 +1,8 @@
 import json
 import random
+import time
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
 
 import cv2
@@ -8,8 +10,14 @@ import numpy as np
 import polars as pl
 import torch
 from PIL import Image, ImageOps
-from torch.utils.data import Dataset
+from torch.utils.data import DataLoader, Dataset
 
+from caloreye.contracts import (
+    ORIGIN_NOT_FOOD,
+    ORIGIN_PRED_BOX,
+    ORIGIN_PRED_UNMATCHED,
+    LabelSpace,
+)
 from caloreye.data.clean import find_latest_flags
 from caloreye.data.export_s1 import DATASETS_DIR_NAME
 from caloreye.data.export_s2 import (
@@ -29,6 +37,7 @@ from caloreye.data.manifest import (
 from caloreye.data.sam3_label import INSTANCES_NAME, STORE_DIR_NAME
 from caloreye.export.goldens import crop_box_with_margin
 from caloreye.export.parity import prepare_stage_two_input
+from caloreye.labelspace import class_id_for_source
 from caloreye.taxonomy import PILOT_SOURCE_IDS
 
 CACHE_DIR_NAME = "s2cache"
@@ -48,6 +57,8 @@ COLOR_STRENGTH = 0.2
 BORDER_VALUE = 128
 UNSEEN_PER_FOLDER = 30
 UNSEEN_SEED = 0
+NOT_FOOD_SHARE = 0.10
+MAX_REPEAT = 3.0
 FOLDER_SPLIT_SEED = 0
 LOOKALIKE_SOURCE_IDS = ("7", "8", "54")
 UNSEEN_DISH_INDEX = -1
@@ -62,6 +73,15 @@ MIN_CROP_PIXELS = 8
 MAX_CROP_ATTEMPTS = 10
 SQUARE_ROOT_EXPONENT = 0.5
 BYTE_MAX = 255
+ORIGIN_SHARES = {"gt_box": 0.5, "pred_box": 0.3, "whole": 0.1, "not_food": 0.1}
+GROUP_NOT_FOOD = "not_food"
+NOT_FOOD_ORIGINS = (ORIGIN_PRED_UNMATCHED, ORIGIN_REAL_NONFOOD, ORIGIN_NOT_FOOD)
+PRED_EXTRA_JITTER = 0.15
+PRED_GAP_THRESHOLD = 0.03
+SHARE_EPSILON = 1e-12
+LOADER_WARMUP_BATCHES = 1
+MISSING_ID_PREVIEW = 5
+NO_CLASS_INDEX = -1
 
 def cache_path_for(data_root: Path, image_id: str) -> Path:
     return data_root / WORK_DIR_NAME / CACHE_DIR_NAME / f"{image_id}.jpg"
@@ -368,11 +388,436 @@ class CropDataset(Dataset):
 
         return tensor, int(row["dish_idx"]), index
 
-def sampler_weights(rows: list[dict], class_count: int) -> list[float]:
+def split_class_shares(
+        counts: list[int],
+        not_food_index: int | None,
+        not_food_share: float,
+        max_repeat: float
+    ) -> dict[int, float]:
+    total = sum(counts)
+    caps = {}
+    active = []
+
+    for class_index, count in enumerate(counts):
+        if count > 0:
+            caps[class_index] = max_repeat * count / total
+            active.append(class_index)
+
+    shares = {}
+    remaining = 1.0
+
+    if not_food_index in caps:
+        shares[not_food_index] = min(not_food_share, caps[not_food_index])
+        remaining = 1.0 - shares[not_food_index]
+        active.remove(not_food_index)
+
+    is_stable = False
+
+    while active and not is_stable:
+        equal_share = remaining / len(active)
+        capped = []
+
+        for class_index in active:
+            if caps[class_index] < equal_share:
+                capped.append(class_index)
+
+        is_stable = len(capped) == 0
+
+        for class_index in capped:
+            shares[class_index] = caps[class_index]
+            remaining -= caps[class_index]
+            active.remove(class_index)
+
+    for class_index in active:
+        shares[class_index] = remaining / len(active)
+
+    return shares
+
+def sampler_weights(
+        rows: list[dict],
+        class_count: int,
+        not_food_index: int | None = None,
+        not_food_share: float = NOT_FOOD_SHARE,
+        max_repeat: float = MAX_REPEAT
+    ) -> list[float]:
     counts = [0] * class_count
 
     for row in rows:
         counts[row["dish_idx"]] += 1
 
-    return [1.0 / counts[row["dish_idx"]] for row in rows]
+    shares = split_class_shares(counts, not_food_index, not_food_share, max_repeat)
+    weights = []
+
+    for row in rows:
+        class_index = row["dish_idx"]
+        weights.append(shares[class_index] / counts[class_index])
+
+    total_weight = sum(weights)
+
+    return [weight / total_weight for weight in weights]
+
+def index_for_class_id(label_space: LabelSpace, class_id: str) -> int:
+    resolved = class_id_for_source(label_space, class_id)
+
+    for label_class in label_space.classes:
+        if label_class.class_id == resolved:
+            return label_class.s2_index
+
+    return NO_CLASS_INDEX
+
+def is_v2_row_usable(row: dict, split: str) -> bool:
+    if split != SPLIT_TRAIN:
+        return True
+
+    return row["s2_index"] >= 0 and row["sample_weight"] > 0
+
+def load_crop_rows_v2(
+        crops_path: Path,
+        split: str,
+        label_space: LabelSpace,
+        *,
+        origins: tuple[str, ...] | None = None
+    ) -> list[dict]:
+    frame = pl.read_parquet(crops_path).filter(pl.col("split") == split)
+
+    if origins is not None:
+        frame = frame.filter(pl.col("origin").is_in(list(origins)))
+
+    indices = {}
+    rows = []
+
+    for row in frame.to_dicts():
+        class_id = row["class_id"]
+
+        if class_id not in indices:
+            indices[class_id] = index_for_class_id(label_space, class_id)
+
+        row["s2_index"] = indices[class_id]
+
+        if is_v2_row_usable(row, split):
+            rows.append(row)
+
+    return rows
+
+def try_cache_image(data_root: Path, row: dict) -> bool | None:
+    try:
+        return write_cache_image(data_root, row)
+    except OSError:
+        return None
+
+def find_uncached_rows(data_root: Path, rows: list[dict]) -> dict[str, dict]:
+    pending = {}
+
+    for row in rows:
+        image_id = row["image_id"]
+
+        if image_id in pending or cache_path_for(data_root, image_id).is_file():
+            continue
+
+        pending[image_id] = row
+
+    return pending
+
+def ensure_cache(data_root: Path, rows: list[dict]) -> int:
+    pending = find_uncached_rows(data_root, rows)
+    created = 0
+    failed_ids = []
+
+    with ThreadPoolExecutor(max_workers=CACHE_THREADS) as pool:
+        outcomes = pool.map(partial(try_cache_image, data_root), pending.values())
+
+        for image_id, outcome in zip(pending, outcomes, strict=True):
+            if outcome is None:
+                failed_ids.append(image_id)
+                continue
+
+            if outcome:
+                created += 1
+
+    if failed_ids:
+        preview = failed_ids[:MISSING_ID_PREVIEW]
+        raise ValueError(
+            f"expected readable source images, found {len(failed_ids)} missing, first {preview}"
+        )
+
+    return created
+
+def jitter_box_by_amount(box: tuple, rng: random.Random, amount: float) -> tuple:
+    left, top, right, bottom = box
+    box_width = right - left
+    box_height = bottom - top
+
+    return (
+        left + rng.uniform(-amount, amount) * box_width,
+        top + rng.uniform(-amount, amount) * box_height,
+        right + rng.uniform(-amount, amount) * box_width,
+        bottom + rng.uniform(-amount, amount) * box_height
+    )
+
+def make_crop_v2(
+        image: np.ndarray,
+        row: dict,
+        is_train: bool,
+        rng: random.Random,
+        pred_extra_jitter: float
+    ) -> np.ndarray:
+    height, width = image.shape[:2]
+    origin = row["origin"]
+
+    if origin == ORIGIN_REAL_NONFOOD:
+        return image
+
+    if origin == ORIGIN_WHOLE:
+        if is_train:
+            return random_resized_crop(image, rng)
+
+        return image
+
+    box = pixel_box(row, width, height)
+
+    if is_train:
+        box = jitter_box(box, rng)
+
+    if is_train and origin == ORIGIN_PRED_BOX:
+        box = jitter_box_by_amount(box, rng, pred_extra_jitter)
+
+    return crop_with_margin(image, box)
+
+def read_pred_extra_jitter(report_path: Path) -> float:
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    gap = report.get("matched_iou_gap")
+
+    if gap is None:
+        return 0.0
+
+    if gap >= PRED_GAP_THRESHOLD:
+        return PRED_EXTRA_JITTER
+
+    return 0.0
+
+class CropDatasetV2(Dataset):
+    def __init__(
+            self,
+            data_root: Path,
+            rows: list[dict],
+            is_train: bool,
+            seed: int,
+            *,
+            pred_extra_jitter: float = 0.0
+        ):
+        self.data_root = data_root
+        self.rows = rows
+        self.is_train = is_train
+        self.seed = seed
+        self.pred_extra_jitter = pred_extra_jitter
+
+    def __len__(self) -> int:
+        return len(self.rows)
+
+    def __getitem__(self, index: int) -> tuple[torch.Tensor, int, int]:
+        row = self.rows[index]
+        rng = random.Random()
+
+        if not self.is_train:
+            rng = random.Random(self.seed + index)
+
+        image = read_cached_image(self.data_root, row["image_id"])
+        crop = make_crop_v2(image, row, self.is_train, rng, self.pred_extra_jitter)
+
+        if self.is_train:
+            crop = augment_image(crop, rng)
+
+        tensor = prepare_stage_two_input(np.ascontiguousarray(crop))[0]
+
+        return tensor, int(row["s2_index"]), index
+
+def group_name_for_row(row: dict, not_food_index: int) -> str:
+    origin = row["origin"]
+
+    if origin in NOT_FOOD_ORIGINS or row["s2_index"] == not_food_index:
+        return GROUP_NOT_FOOD
+
+    if origin not in ORIGIN_SHARES or origin == GROUP_NOT_FOOD:
+        raise ValueError(f"expected origin in {sorted(ORIGIN_SHARES)}, found {origin}")
+
+    return origin
+
+def collect_mix_cells(
+        rows: list[dict],
+        class_count: int,
+        not_food_index: int
+    ) -> tuple[list, dict, dict]:
+    row_cells = []
+    counts = {}
+    weight_sums = {}
+
+    for row in rows:
+        group = group_name_for_row(row, not_food_index)
+        class_index = row["s2_index"]
+        sample_weight = row.get("sample_weight", 1.0)
+
+        if class_index >= class_count:
+            raise ValueError(f"expected s2_index below {class_count}, found {class_index}")
+
+        if class_index < 0 or sample_weight <= 0:
+            row_cells.append(None)
+            continue
+
+        cell = (group, class_index)
+        counts[cell] = counts.get(cell, 0) + 1
+        weight_sums[cell] = weight_sums.get(cell, 0.0) + sample_weight
+        row_cells.append(cell)
+
+    if not counts:
+        raise ValueError("expected rows with s2_index of 0 or more and sample_weight above 0")
+
+    return row_cells, counts, weight_sums
+
+def normalise_group_shares(origin_shares: dict, counts: dict) -> dict:
+    active_shares = {}
+
+    for cell in counts:
+        share = origin_shares.get(cell[0], 0.0)
+
+        if share > 0:
+            active_shares[cell[0]] = share
+
+    total_share = sum(active_shares.values())
+
+    if total_share <= 0:
+        raise ValueError(f"expected rows in a group of {sorted(origin_shares)}, found none")
+
+    shares = {}
+
+    for group, share in active_shares.items():
+        shares[group] = share / total_share
+
+    return shares
+
+def fill_capped_shares(caps: dict, total_share: float) -> dict:
+    shares = {}
+    active = list(caps)
+    remaining = total_share
+    is_stable = False
+
+    while active and not is_stable:
+        equal_share = remaining / len(active)
+        capped = []
+
+        for class_index in active:
+            if caps[class_index] < equal_share:
+                capped.append(class_index)
+
+        is_stable = len(capped) == 0
+
+        for class_index in capped:
+            shares[class_index] = caps[class_index]
+            remaining -= caps[class_index]
+            active.remove(class_index)
+
+    for class_index in active:
+        shares[class_index] = remaining / len(active)
+
+    return shares
+
+def spread_leftover_share(allocation: dict, caps: dict) -> dict:
+    leftover = 1.0 - sum(allocation.values())
+    headroom = 0.0
+
+    for cell, share in allocation.items():
+        headroom += caps[cell] - share
+
+    if leftover <= SHARE_EPSILON or headroom <= SHARE_EPSILON:
+        return allocation
+
+    fraction = min(1.0, leftover / headroom)
+    adjusted = {}
+
+    for cell, share in allocation.items():
+        adjusted[cell] = share + fraction * (caps[cell] - share)
+
+    return adjusted
+
+def allocate_cell_shares(
+        counts: dict,
+        group_shares: dict,
+        total_rows: int,
+        max_repeat: float
+    ) -> dict:
+    caps = {}
+
+    for cell, count in counts.items():
+        if cell[0] in group_shares:
+            caps[cell] = max_repeat * count / total_rows
+
+    allocation = {}
+
+    for group, group_share in group_shares.items():
+        group_caps = {}
+
+        for cell, cap in caps.items():
+            if cell[0] == group:
+                group_caps[cell[1]] = cap
+
+        for class_index, share in fill_capped_shares(group_caps, group_share).items():
+            allocation[(group, class_index)] = share
+
+    return spread_leftover_share(allocation, caps)
+
+def origin_mix_weights(
+        rows: list[dict],
+        class_count: int,
+        not_food_index: int,
+        *,
+        origin_shares: dict = ORIGIN_SHARES,
+        max_repeat: float = MAX_REPEAT
+    ) -> list[float]:
+    row_cells, counts, weight_sums = collect_mix_cells(rows, class_count, not_food_index)
+    group_shares = normalise_group_shares(origin_shares, counts)
+    allocation = allocate_cell_shares(counts, group_shares, len(rows), max_repeat)
+    weights = []
+
+    for row, cell in zip(rows, row_cells, strict=True):
+        if cell is None or cell not in allocation:
+            weights.append(0.0)
+            continue
+
+        row_weight = allocation[cell] * row.get("sample_weight", 1.0) / weight_sums[cell]
+        weights.append(row_weight)
+
+    total_weight = sum(weights)
+
+    return [weight / total_weight for weight in weights]
+
+def measure_loader_speed(
+        dataset: Dataset,
+        batch_size: int,
+        workers: int,
+        batches: int
+    ) -> float:
+    loader = DataLoader(dataset, batch_size=batch_size, shuffle=True, num_workers=workers)
+    warmup_batches = 0
+
+    if workers > 0:
+        warmup_batches = LOADER_WARMUP_BATCHES
+
+    crop_count = 0
+    start_seconds = time.perf_counter()
+
+    for batch_index, batch in enumerate(loader):
+        if batch_index < warmup_batches:
+            start_seconds = time.perf_counter()
+            continue
+
+        crop_count += len(batch[1])
+
+        if batch_index + 1 >= warmup_batches + batches:
+            break
+
+    elapsed_seconds = time.perf_counter() - start_seconds
+
+    if crop_count == 0:
+        raise ValueError(f"expected at least one measured batch, found {crop_count} crops")
+
+    return crop_count / elapsed_seconds
 

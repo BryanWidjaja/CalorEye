@@ -6,7 +6,7 @@ from caloreye.data.triage_probe import (
     hard_reasons,
     mark_exact_duplicates,
     probe_candidate,
-    score_pixels
+    score_pixels,
 )
 
 def test_score_pixels_blank_image_has_no_sharpness():

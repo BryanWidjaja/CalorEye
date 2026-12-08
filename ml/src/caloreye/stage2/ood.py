@@ -8,6 +8,7 @@ from torch.utils.data import DataLoader
 
 from caloreye.data.export_s2 import NOT_FOOD_INDEX
 from caloreye.data.manifest import WORK_DIR_NAME
+from caloreye.evalx.stage2 import StageTwoItems, unknown_section
 from caloreye.paths import get_data_root_dir
 from caloreye.runs import start_run
 from caloreye.stage2 import ood_scores
@@ -37,6 +38,9 @@ TRIGGER_COVERAGE = 0.9
 TRIGGER_MARGIN = 0.05
 JSON_INDENT = 2
 GROUP_NAMES = ("train", "val", "unseen_whole", "unseen_box")
+OOD_SCHEMA_VERSION = 2
+OOD_SCORE_NAME = "1 - max p(admitted)"
+OOD_VIM_NOTE = "retired (failed trigger in baseline-v2 .ood.json)"
 
 def extract_group(model: torch.nn.Module, data_root: Path, rows: list[dict]) -> dict:
     loader = DataLoader(
@@ -277,6 +281,21 @@ def report_lookalikes(groups: dict, functions: dict) -> dict:
             report[source_id][method_name] = false_accept
 
     return report
+
+def ood_report_v2(
+        known_items: StageTwoItems,
+        unknown_slices: dict[str, StageTwoItems],
+        *,
+        tau_dish: float | None
+    ) -> dict:
+    return {
+        "schema_version": OOD_SCHEMA_VERSION,
+        "score": OOD_SCORE_NAME,
+        "vim": OOD_VIM_NOTE,
+        "tau_dish": tau_dish,
+        "known_count": int(len(known_items.labels)),
+        "slices": unknown_section(known_items, unknown_slices, tau_dish=tau_dish)
+    }
 
 def run_ood(data_root: Path) -> list[str]:
     groups = load_or_extract_groups(data_root)

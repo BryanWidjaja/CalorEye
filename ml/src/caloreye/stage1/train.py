@@ -10,11 +10,16 @@ import numpy as np
 import torch
 from ultralytics import YOLO
 
-from caloreye.data.export_s1 import DATASETS_DIR_NAME, STAGE_ONE_DIR_NAME, YAML_NAME
-from caloreye.data.manifest import ACQUISITION_DIR_NAME
-from caloreye.data.sam3_label import INSTANCES_NAME, STORE_DIR_NAME
+from caloreye.data.export_s1 import (
+    DATASETS_DIR_NAME,
+    IMAGES_PART,
+    LABELS_PART,
+    REPORT_NAME,
+    STAGE_ONE_DIR_NAME,
+    YAML_NAME,
+)
 from caloreye.paths import get_data_root_dir, get_runs_dir
-from caloreye.runs import publishweights, start_run
+from caloreye.runs import hash_file, publishweights, start_run
 
 BASE_WEIGHTS_NAME = "yolo26n-seg.pt"
 MODEL_DIR_NAME = "models"
@@ -46,6 +51,12 @@ class TrainSettings:
     fraction: float
     plots: bool
     deterministic: bool
+
+@dataclass
+class TrainTarget:
+    dataset_dir: Path | None = None
+    publish_name: str = TRAINED_WEIGHTS_NAME
+    should_publish: bool = True
 
 def build_settings(is_smoke: bool, batch: int, workers: int, epochs: int | None) -> TrainSettings:
     if is_smoke:
@@ -91,27 +102,38 @@ def build_train_arguments(data_yaml: Path, run_dir: Path, settings: TrainSetting
         "device": 0
     }
 
-def count_label_instances(data_root: Path) -> dict[str, int]:
-    instances_path = data_root / STORE_DIR_NAME / INSTANCES_NAME
-    payload = json.loads(instances_path.read_text(encoding="utf-8"))
-    counts_by_id = {}
+def resolve_dataset_dir(data_root: Path, dataset_dir: Path | None) -> Path:
+    if dataset_dir is None:
+        return data_root / DATASETS_DIR_NAME / STAGE_ONE_DIR_NAME
 
-    for annotation in payload["annotations"]:
-        image_id = annotation["image_id"]
-        counts_by_id[image_id] = counts_by_id.get(image_id, 0) + 1
+    return dataset_dir
 
+def label_file_for(image_path: str) -> Path:
+    position = image_path.rfind(IMAGES_PART)
+    tail_start = position + len(IMAGES_PART)
+    replaced = image_path[:position] + LABELS_PART + image_path[tail_start:]
+
+    return Path(replaced).with_suffix(".txt")
+
+def count_label_lines(image_paths: list[str]) -> dict[str, int]:
     counts_by_path = {}
 
-    for record in payload["images"]:
-        image_path = (data_root / ACQUISITION_DIR_NAME / record["path"]).as_posix()
-        counts_by_path[image_path] = counts_by_id.get(record["image_id"], 0)
+    for image_path in image_paths:
+        label_path = label_file_for(image_path)
+        counts_by_path[image_path] = 0
+
+        if not label_path.is_file():
+            continue
+
+        for line in label_path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                counts_by_path[image_path] += 1
 
     return counts_by_path
 
-def evaluate_counts(weights_path: Path, data_root: Path) -> dict:
-    dataset_dir = data_root / DATASETS_DIR_NAME / STAGE_ONE_DIR_NAME
+def evaluate_counts(weights_path: Path, dataset_dir: Path) -> dict:
     val_paths = (dataset_dir / VAL_LIST_NAME).read_text(encoding="utf-8").split()
-    label_counts = count_label_instances(data_root)
+    label_counts = count_label_lines(val_paths)
     model = YOLO(str(weights_path))
     differences = []
     predicted_counts = []
@@ -152,14 +174,33 @@ def collect_metrics(results) -> dict:
 
     return metrics
 
-def run_training(data_root: Path, settings: TrainSettings, resume_dir: Path | None) -> list[str]:
+def run_training(
+        data_root: Path,
+        settings: TrainSettings,
+        resume_dir: Path | None,
+        target: TrainTarget | None = None
+    ) -> list[str]:
     free_bytes = shutil.disk_usage(data_root).free
 
     if free_bytes < MIN_FREE_BYTES:
         raise OSError(f"expected at least {MIN_FREE_BYTES} free bytes, found {free_bytes}")
 
-    data_yaml = data_root / DATASETS_DIR_NAME / STAGE_ONE_DIR_NAME / YAML_NAME
-    config = {"seed": SEED, "settings": asdict(settings), "data": str(data_yaml)}
+    if target is None:
+        target = TrainTarget()
+
+    publish_name = target.publish_name
+    should_publish = target.should_publish
+    chosen_dir = resolve_dataset_dir(data_root, target.dataset_dir)
+    data_yaml = chosen_dir / YAML_NAME
+    config = {
+        "seed": SEED,
+        "settings": asdict(settings),
+        "data": str(data_yaml),
+        "dataset_dir": str(chosen_dir),
+        "export_report_sha256": hash_file(chosen_dir / REPORT_NAME),
+        "publish_name": publish_name,
+        "should_publish": should_publish
+    }
     run_dir = start_run("stage1-train", config).run_dir
     arguments = build_train_arguments(data_yaml, run_dir, settings)
     base_weights = data_root / MODEL_DIR_NAME / BASE_WEIGHTS_NAME
@@ -186,15 +227,17 @@ def run_training(data_root: Path, settings: TrainSettings, resume_dir: Path | No
     }
 
     if not settings.is_smoke:
-        summary["counts"] = evaluate_counts(best_path, data_root)
-        publishweights(best_path, data_root / MODEL_DIR_NAME / TRAINED_WEIGHTS_NAME)
+        summary["counts"] = evaluate_counts(best_path, chosen_dir)
+
+    if not settings.is_smoke and should_publish:
+        publishweights(best_path, data_root / MODEL_DIR_NAME / publish_name)
 
     (run_dir / METRICS_NAME).write_text(json.dumps(summary, indent=JSON_INDENT), encoding="utf-8")
     logging.warning("stage one training finished in %.0f s", seconds)
 
     return [json.dumps(summary, indent=JSON_INDENT), f"run {run_dir}"]
 
-def main(argv: list[str] | None = None) -> list[str]:
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="caloreye stage1 train")
     parser.add_argument("--data-root", type=Path, default=get_data_root_dir())
     parser.add_argument("--smoke", action="store_true")
@@ -202,8 +245,21 @@ def main(argv: list[str] | None = None) -> list[str]:
     parser.add_argument("--workers", type=int, default=DEFAULT_WORKERS)
     parser.add_argument("--epochs", type=int)
     parser.add_argument("--resume", type=Path)
-    arguments = parser.parse_args(argv)
+    parser.add_argument("--dataset-dir", type=Path)
+    parser.add_argument("--publish-name", default=TRAINED_WEIGHTS_NAME)
+    parser.add_argument("--no-publish", action="store_true")
+
+    return parser.parse_args(argv)
+
+def main(argv: list[str] | None = None) -> list[str]:
+    arguments = parse_arguments(argv)
     get_runs_dir(create=True)
     settings = build_settings(arguments.smoke, arguments.batch, arguments.workers, arguments.epochs)
 
-    return run_training(arguments.data_root, settings, arguments.resume)
+    target = TrainTarget(
+        dataset_dir=arguments.dataset_dir,
+        publish_name=arguments.publish_name,
+        should_publish=not arguments.no_publish
+    )
+
+    return run_training(arguments.data_root, settings, arguments.resume, target)

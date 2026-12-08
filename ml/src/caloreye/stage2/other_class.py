@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from caloreye.data.export_s2 import NOT_FOOD_INDEX
 from caloreye.paths import get_data_root_dir
 from caloreye.runs import set_seed, start_run
 from caloreye.stage2 import ood_scores
@@ -155,7 +156,7 @@ def run_other_experiment(data_root: Path) -> list[str]:
     train_loader = make_loader(
         CropDataset(data_root, train_rows, True, SEED),
         True,
-        sampler_weights(train_rows, OTHER_CLASS_COUNT)
+        sampler_weights(train_rows, OTHER_CLASS_COUNT, NOT_FOOD_INDEX)
     )
     val_loader = make_loader(CropDataset(data_root, val_rows, False, SEED), False, None)
     model = create_model(OTHER_CLASS_COUNT)
